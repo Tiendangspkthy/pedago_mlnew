@@ -67,7 +67,7 @@ class TestPipeline(BaseTest):
         assert xgb_model is not None
         assert xgb_model.model is not None
         metrics = xgb_model.evaluate(val_features)
-        assert {"logloss", "accuracy", "f1", "auc"} <= set(metrics.keys())
+        assert {"log_loss", "accuracy", "f1", "auc"} <= set(metrics.keys())
         return xgb_model
 
     def ncf_model(self):

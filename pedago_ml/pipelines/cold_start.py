@@ -11,6 +11,7 @@ from pedago_ml.base.pipeline import BasePipeline, PipelineArtifacts
 from pedago_ml.evaluation import ColdStartEvaluator
 from pedago_ml.features.dataloader import DataLoader
 from pedago_ml.features.splitter import ColdStartSplitter
+from pedago_ml.pedagogical_eval import EvaluationBand
 from pedago_ml.psychometrics.ability_estimator import GridAbilityEstimator
 from pedago_ml.psychometrics.posterior_updater import GridPosteriorUpdater
 from pedago_ml.psychometrics.rasch import RaschModel
@@ -277,6 +278,22 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         metrics = {}
         metrics.update(self.evaluator.evaluate_student_summary(summary_df))
         metrics.update(self.evaluator.evaluate_step_trace(trace_df))
+        zpd = self.config.selector_config.zpd
+        metrics.update(
+            self.evaluator.evaluate_oracle_alignment(
+                trace_df,
+                summary_df,
+                artifacts.extras["item_difficulty_df"],
+                user_col=self.config.user_id,
+                item_col=self.config.item_id,
+                difficulty_col=self.config.rasch_config.output.difficulty_col,
+                band=EvaluationBand(
+                    lower=float(zpd.lower_probability),
+                    target=float(zpd.target_probability),
+                    upper=float(zpd.upper_probability),
+                ),
+            )
+        )
         return metrics
 
 

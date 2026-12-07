@@ -291,6 +291,22 @@ The project evaluates both predictive quality and pedagogical suitability.
 - **Topic / Category Coverage**: diversity of recommended content
 - **Repeat Rate**: whether the same question is repeatedly recommended to the same student
 
+### 8.4 Model-independent pedagogical metrics
+
+The alignment metrics above use the evaluated model's own probability, so a
+ZPD-reranked list is partly aligned by construction. Both pipelines also report
+metrics that do not depend on it, against the same ZPD band for every ranking:
+
+- **realized_accuracy / realized_gap**: observed success rate of the recommended
+  (or asked) items and its distance to the target probability p*
+- **oracle_in_band_rate / oracle_too_easy_rate / oracle_too_hard_rate /
+  oracle_mean_abs_gap**: judged with p = sigmoid(theta - beta) from a Rasch
+  oracle fitted on all responses of each student (evaluation only, never seen
+  by the models)
+
+History-based keys are `ped_<ranking>_<metric>` with ranking in `ml`
+(model-only), `zpd`, `flow`, and `random` (expected value of a random top-K).
+
 ## 9. Ablation Design
 
 Because this is a research framework, experiments should compare model-only and pedagogically adjusted variants.

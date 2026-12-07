@@ -23,6 +23,7 @@ from pedago_ml.edu_theory.zpd import ZPDTheory
 from pedago_ml.features.dataloader import DataLoader
 from pedago_ml.features.feature_engineering import FeatureEngineer
 from pedago_ml.features.splitter import DataSplitter
+from pedago_ml.pedagogical_eval import EvaluationBand, PedagogicalEvaluator
 from pedago_ml.tuning import run_model_tuning
 from pedago_ml.utils.config import (
     FlowTheoryConfig,
@@ -319,6 +320,8 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             test_df=test_df,
         )
 
+        pedagogical_evaluator = self._pedagogical_evaluator().fit_oracle(full_df)
+
         training = self._resolve_training_params(train_features, val_features)
         ml_model = self._fit_model(
             train_features,
@@ -359,6 +362,7 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             "ml_test_ranked": ml_test_ranked,
             "zpd_ranked": zpd_ranked,
             "flow_ranked": flow_ranked,
+            "pedagogical_evaluator": pedagogical_evaluator,
             "test_export_df": self.build_test_export_df(
                 {
                     "ml_test_ranked": ml_test_ranked,
@@ -421,7 +425,31 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
                 )
             )
 
+        metrics.update(self._pedagogical_metrics(extras))
         return metrics
+
+    def _pedagogical_evaluator(self) -> PedagogicalEvaluator:
+        """Evaluator judging every ranking against the ZPD band (same for all)."""
+        zpd_params = self.config.zpd_config.model_params
+        band = EvaluationBand(
+            lower=float(zpd_params.lower_probability),
+            target=float(zpd_params.target_probability),
+            upper=float(zpd_params.upper_probability),
+        )
+        return PedagogicalEvaluator(self.config, band=band, top_k=self.top_k)
+
+    def _pedagogical_metrics(self, extras: dict[str, Any]) -> dict[str, float]:
+        """Model-independent top-k metrics for ML-only, ZPD, Flow and random."""
+        evaluator: PedagogicalEvaluator | None = extras.get("pedagogical_evaluator")
+        export_df: pd.DataFrame | None = extras.get("test_export_df")
+        if evaluator is None or export_df is None:
+            return {}
+        rank_cols = {"ml": "ml_rank"}
+        if extras.get("zpd_ranked") is not None:
+            rank_cols["zpd"] = self.config.zpd_config.output.rank_col
+        if extras.get("flow_ranked") is not None:
+            rank_cols["flow"] = self.config.flow_config.output.rank_col
+        return evaluator.evaluate_all(export_df, rank_cols)
 
     def save_outputs(
         self,

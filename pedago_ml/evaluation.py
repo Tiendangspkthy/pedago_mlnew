@@ -3,6 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from pedago_ml.pedagogical_eval import EvaluationBand, band_metrics
+
 
 class ColdStartEvaluator:
     """Aggregate evaluation metrics for cold-start simulation traces."""
@@ -30,6 +32,36 @@ class ColdStartEvaluator:
             "avg_final_variance": float(summary_df["variance"].mean()),
             "avg_questions_to_stop": float(summary_df["n_questions"].mean()),
         }
+
+    def evaluate_oracle_alignment(  # pylint: disable=too-many-arguments
+        self,
+        trace_df: pd.DataFrame,
+        summary_df: pd.DataFrame,
+        item_difficulty_df: pd.DataFrame,
+        *,
+        user_col: str,
+        item_col: str,
+        difficulty_col: str,
+        band: EvaluationBand,
+    ) -> dict[str, float]:
+        """ZPD fit of asked items judged without the selector's own posterior.
+
+        realized_*: observed success of the asked items. oracle_*: p =
+        sigmoid(theta_oracle - beta), theta_oracle estimated from all of the
+        student's responses (same keys as the history-based ``ped_*`` metrics).
+        """
+        if trace_df.empty:
+            return {}
+        theta = summary_df.set_index(user_col)["theta_oracle"]
+        beta = item_difficulty_df.set_index(item_col)[difficulty_col]
+        logits = trace_df[user_col].map(theta).to_numpy(np.float64) - trace_df[
+            item_col
+        ].map(beta).to_numpy(np.float64)
+        return band_metrics(
+            trace_df["response"].to_numpy(np.float64),
+            1.0 / (1.0 + np.exp(-logits)),
+            band,
+        )
 
     def evaluate_step_trace(self, trace_df: pd.DataFrame) -> dict[str, float]:
         """Step-level ZPD alignment, topic coverage, and similarity stats."""

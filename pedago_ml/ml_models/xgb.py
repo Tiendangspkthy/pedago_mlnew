@@ -90,7 +90,7 @@ class XGBModel(BaseMLModel):
         y_pred = (y_score >= self.threshold).astype(int)
 
         metrics = {
-            "logloss": float(log_loss(y_true, y_score, labels=[0, 1])),
+            "log_loss": float(log_loss(y_true, y_score, labels=[0, 1])),
             "accuracy": float(accuracy_score(y_true, y_pred)),
             "recall": float(recall_score(y_true, y_pred, zero_division=0)),
             "precision": float(precision_score(y_true, y_pred, zero_division=0)),

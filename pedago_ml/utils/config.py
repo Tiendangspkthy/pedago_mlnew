@@ -58,6 +58,7 @@ class SplitterConfig(BaseModel):
     train_ratio: float
     val_ratio: float
     test_ratio: float
+    seed: int = 12  # per-student shuffle seed; vary it for multi-seed runs
 
 
 class MLModelOutputConfig(BaseModel):
@@ -190,6 +191,32 @@ class KnowledgeTracingModelConfig(BaseConfig):
     output: MLModelOutputConfig = MLModelOutputConfig()
 
 
+class RaschJointParamsConfig(BaseModel):
+    """MAP joint estimation of Rasch / IRT-1PL abilities and difficulties."""
+
+    ability_prior_std: float = 1.0
+    difficulty_prior_std: float = 2.0
+    max_iter: int = 200
+    tol: float = 1e-6
+
+    @model_validator(mode="after")
+    def validate_params(self) -> "RaschJointParamsConfig":
+        if self.ability_prior_std <= 0 or self.difficulty_prior_std <= 0:
+            raise ValueError("Rasch prior standard deviations must be > 0")
+        if self.max_iter < 1:
+            raise ValueError("max_iter must be >= 1")
+        return self
+
+
+class RaschJointModelConfig(BaseConfig):
+    model_name: str = "rasch"
+    threshold: float = 0.5
+    probability_col: Optional[str] = None
+    model_params: RaschJointParamsConfig = RaschJointParamsConfig()
+    tuning: Optional[ModelTuningConfig] = None
+    output: MLModelOutputConfig = MLModelOutputConfig()
+
+
 class ZPDParamsConfig(BaseModel):
     score_mode: Literal["probability", "ability_difficulty"] = "probability"
 
@@ -287,6 +314,7 @@ class HistoryBasedPipelineConfig(BasePipelineConfig):
     knowledge_tracing_config: KnowledgeTracingModelConfig = (
         KnowledgeTracingModelConfig()
     )
+    rasch_config: RaschJointModelConfig = RaschJointModelConfig()
 
 
 class RaschParamsConfig(BaseModel):

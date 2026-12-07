@@ -299,6 +299,12 @@ if __name__ == "__main__":
         help="Directory for pipeline outputs (default: output_dir from the YAML)",
     )
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Override cold_start_splitter.seed and selector_config.seed",
+    )
+    parser.add_argument(
         "--strategy",
         type=str,
         choices=("adaptive", "random", "fixed"),
@@ -317,6 +323,15 @@ if __name__ == "__main__":
     pipeline_config = ColdStartPipelineConfig.load_config(cli_args.config)
     if cli_args.output_dir is not None:
         pipeline_config.output_dir = Path(cli_args.output_dir)
+    if cli_args.seed is not None:
+        pipeline_config.cold_start_splitter = (
+            pipeline_config.cold_start_splitter.model_copy(
+                update={"seed": cli_args.seed}
+            )
+        )
+        pipeline_config.selector_config = pipeline_config.selector_config.model_copy(
+            update={"seed": cli_args.seed}
+        )
     if cli_args.strategy is not None:
         pipeline_config.selector_config = pipeline_config.selector_config.model_copy(
             update={"strategy": cli_args.strategy}

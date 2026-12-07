@@ -6,8 +6,6 @@ from sklearn.preprocessing import OneHotEncoder
 
 from pedago_ml.utils.config import ColdStartPipelineConfig, HistoryBasedPipelineConfig
 
-RANDOM_STATE = 12
-
 
 class ColdStartSplitter:
     """
@@ -42,6 +40,7 @@ class DataSplitter:
         self.train_ratio = config.splitter.train_ratio
         self.val_ratio = config.splitter.val_ratio
         self.test_ratio = config.splitter.test_ratio
+        self.seed = config.splitter.seed
         self._validate_ratios()
 
     def _validate_ratios(self) -> None:
@@ -52,7 +51,7 @@ class DataSplitter:
 
     def _make_student_seed(self, student_id: object) -> int:
         """Create a stable per-student random seed."""
-        seed_text = f"{RANDOM_STATE}_{student_id}".encode("utf-8")
+        seed_text = f"{self.seed}_{student_id}".encode("utf-8")
         return int(hashlib.md5(seed_text).hexdigest(), 16) % (2**32)
 
     def _shuffle_student_group(

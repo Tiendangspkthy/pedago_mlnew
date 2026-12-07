@@ -15,6 +15,7 @@ splitter:
   train_ratio: 0.7
   val_ratio: 0.2
   test_ratio: 0.1
+  seed: 12  # per-student shuffle; override with --seed for multi-seed runs
 
 smoothing: 5
 
@@ -198,6 +199,42 @@ knowledge_tracing_config:
     prediction_col: prediction
     rank_col: rank
 
+
+rasch_config:
+  # Rasch / IRT-1PL baseline: P = sigmoid(theta_student - beta_item), MAP-fitted
+  # on train responses with Gaussian priors on theta and beta.
+  model_name: rasch
+  threshold: 0.5
+
+  model_params:
+    ability_prior_std: 1.0
+    difficulty_prior_std: 2.0
+    max_iter: 200
+    tol: 1.0e-6
+
+  tuning:
+    enabled: true
+    n_trials: 30
+    study_name: rasch_hyperparameter_tuning
+    direction: minimize
+    metric: log_loss
+    seed: 12
+    search_space:
+      ability_prior_std:
+        type: float
+        distribution: loguniform
+        low: 0.3
+        high: 5.0
+      difficulty_prior_std:
+        type: float
+        distribution: loguniform
+        low: 0.3
+        high: 5.0
+
+  output:
+    score_col: pred_proba
+    prediction_col: prediction
+    rank_col: rank
 
 zpd_config:
   model_name: zpd

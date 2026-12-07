@@ -40,7 +40,8 @@ pedago_ml/
 ├── ml_models/
 │   ├── xgb.py                 # XGBoost correctness prediction model
 │   ├── ncf.py                 # Neural Collaborative Filtering model
-│   └── knowledge_tracing.py   # Knowledge tracing model
+│   ├── knowledge_tracing.py   # Knowledge tracing model
+│   └── rasch_joint.py         # Rasch / IRT-1PL baseline (joint MAP fit)
 ├── psychometrics/
 │   ├── rasch.py               # Rasch / IRT item calibration
 │   ├── ability_estimator.py   # Student ability estimation
@@ -315,6 +316,21 @@ The key research question is whether educational-theory-aware ranking improves a
 
 ```bash
 make test
+```
+
+### Multi-seed runs
+
+`--seed` changes the train/val/test split (history-based: per-student shuffle;
+cold-start: calibration/eval students and the random baseline). Aggregate the
+runs as mean ± std with `pedago_ml.aggregate`:
+
+```bash
+for s in 12 13 14 15 16; do
+  uv run python -m pedago_ml.pipelines.history_based --model rasch --seed $s \
+      --output-dir outputs/$USER/seeds/seed_$s/history_based
+done
+uv run python -m pedago_ml.aggregate outputs/$USER/seeds/seed_*/history_based/rasch \
+    --label rasch --out outputs/$USER/seeds/rasch_summary.csv
 ```
 
 ### Format and style

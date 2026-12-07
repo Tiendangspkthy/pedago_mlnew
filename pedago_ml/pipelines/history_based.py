@@ -507,7 +507,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        choices=("xgb", "ncf", "knowledge_tracing"),
+        choices=("xgb", "ncf", "knowledge_tracing", "rasch"),
         default="xgb",
         help="ML model to train and rank with",
     )
@@ -535,6 +535,12 @@ if __name__ == "__main__":
         ),
     )
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Override splitter.seed (per-student train/val/test shuffle)",
+    )
+    parser.add_argument(
         "--no-zpd",
         action="store_true",
         help="Skip ZPD reranking",
@@ -547,6 +553,10 @@ if __name__ == "__main__":
     cli_args = parser.parse_args()
 
     pipeline_config = HistoryBasedPipelineConfig.load_config(cli_args.config)
+    if cli_args.seed is not None:
+        pipeline_config.splitter = pipeline_config.splitter.model_copy(
+            update={"seed": cli_args.seed}
+        )
     pipeline = HistoryBasedPipeline(
         pipeline_config,
         model_key=cast(ModelKey, cli_args.model),

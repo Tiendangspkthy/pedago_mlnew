@@ -14,20 +14,21 @@ from pedago_ml.base.tuning import (
     suggest_one,
 )
 from pedago_ml.edu_theory.zpd import ZPDTheory
-from pedago_ml.ml_models.knowledge_tracing import KnowledgeTracingModel
 from pedago_ml.ml_models.ncf import NCFModel
-from pedago_ml.ml_models.xgb import XGBModel
 from pedago_ml.utils.config import (
     HistoryBasedPipelineConfig,
     KnowledgeTracingModelConfig,
     ModelSearchSpaceEntry,
     ModelTuningConfig,
     NCFModelConfig,
+    RaschJointModelConfig,
     XGBModelConfig,
 )
 
-ModelConfig = Union[XGBModelConfig, NCFModelConfig, KnowledgeTracingModelConfig]
-ModelKey = Literal["xgb", "ncf", "knowledge_tracing"]
+ModelConfig = Union[
+    XGBModelConfig, NCFModelConfig, KnowledgeTracingModelConfig, RaschJointModelConfig
+]
+ModelKey = Literal["xgb", "ncf", "knowledge_tracing", "rasch"]
 
 
 def suggest_all(
@@ -170,7 +171,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        choices=("xgb", "ncf", "knowledge_tracing"),
+        choices=("xgb", "ncf", "knowledge_tracing", "rasch"),
         required=True,
     )
     args = parser.parse_args()
@@ -178,13 +179,9 @@ if __name__ == "__main__":
     cfg_path = Path(args.config)
     app_pipeline_cfg = HistoryBasedPipelineConfig.load_config(cfg_path)
     selected_model_key = cast(ModelKey, args.model)
-    selected_model_config: ModelConfig
-    if selected_model_key == "xgb":
-        selected_model_config = app_pipeline_cfg.xgb_config
-    elif selected_model_key == "ncf":
-        selected_model_config = app_pipeline_cfg.ncf_config
-    else:
-        selected_model_config = app_pipeline_cfg.knowledge_tracing_config
+    selected_model_config, _selected_cls, _selected_val_fit = get_subconfig(
+        app_pipeline_cfg, selected_model_key
+    )
     if selected_model_config.tuning is None:
         print(
             f"No `tuning` block for {args.model} in {cfg_path}; add one to the YAML.",
@@ -226,25 +223,13 @@ if __name__ == "__main__":
     )
     best_model_config = result.model_config
 
-    best_model: BaseMLModel
-    if selected_model_key == "xgb":
-        best_model = XGBModel(
-            config=app_pipeline_cfg,
-            model_config=cast(XGBModelConfig, best_model_config),
-        )
-        best_model.fit(train_features)
-    elif selected_model_key == "ncf":
-        best_model = NCFModel(
-            config=app_pipeline_cfg,
-            model_config=cast(NCFModelConfig, best_model_config),
-        )
-        best_model.fit(train_features, val_features)
-    else:
-        best_model = KnowledgeTracingModel(
-            config=app_pipeline_cfg,
-            model_config=cast(KnowledgeTracingModelConfig, best_model_config),
-        )
-        best_model.fit(train_features)
+    best_model: BaseMLModel = _selected_cls(
+        config=app_pipeline_cfg, model_config=best_model_config
+    )
+    fit_frames = (
+        (train_features, val_features) if _selected_val_fit else (train_features,)
+    )
+    best_model.fit(*fit_frames)
 
     test_ranked = best_model.rank_candidates(test_features)
     logger.info("Top ML model ranked rows (head):\n{}", test_ranked.head())

@@ -304,6 +304,23 @@ class BasePipelineConfig(BaseConfig):
         return instance
 
 
+class CalibrationConfig(BaseModel):
+    """Post-hoc probability calibration, fitted on validation predictions.
+
+    method: none (raw model probabilities) | platt (logistic on logit p) |
+    isotonic. n_bins: equal-width bins for ECE and the reliability table.
+    """
+
+    method: Literal["none", "platt", "isotonic"] = "none"
+    n_bins: int = 10
+
+    @model_validator(mode="after")
+    def validate_bins(self) -> "CalibrationConfig":
+        if self.n_bins < 2:
+            raise ValueError("calibration.n_bins must be >= 2")
+        return self
+
+
 class HistoryBasedPipelineConfig(BasePipelineConfig):
     splitter: SplitterConfig
     smoothing: int
@@ -315,6 +332,7 @@ class HistoryBasedPipelineConfig(BasePipelineConfig):
         KnowledgeTracingModelConfig()
     )
     rasch_config: RaschJointModelConfig = RaschJointModelConfig()
+    calibration: CalibrationConfig = CalibrationConfig()
 
 
 class RaschParamsConfig(BaseModel):

@@ -18,6 +18,11 @@ from pedago_ml.base.tuning import (
     load_tuning_checkpoint,
     save_tuning_checkpoint,
 )
+from pedago_ml.calibration import (
+    CalibratedModel,
+    calibration_metrics,
+    reliability_table,
+)
 from pedago_ml.edu_theory.flow_theory import FlowTheory
 from pedago_ml.edu_theory.zpd import ZPDTheory
 from pedago_ml.features.dataloader import DataLoader
@@ -209,6 +214,16 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             model.fit(train_features)
         return model
 
+    def _calibrate(
+        self, ml_model: BaseMLModel, val_features: pd.DataFrame
+    ) -> BaseMLModel:
+        """Wrap the fitted model with a calibrator fitted on validation data."""
+        method = self.config.calibration.method
+        if method == "none":
+            return ml_model
+        logger.info("Calibrating {} probabilities with {}", self.model_key, method)
+        return CalibratedModel(ml_model, method).fit(val_features)
+
     def _theory_configs(
         self, ml_model: BaseMLModel
     ) -> tuple[ZPDTheoryConfig, FlowTheoryConfig]:
@@ -328,6 +343,7 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             val_features,
             model_config=training.model_config,
         )
+        ml_model = self._calibrate(ml_model, val_features)
         ml_val_ranked = ml_model.rank_candidates(val_features)
         ml_test_ranked = ml_model.rank_candidates(test_features)
 
@@ -404,6 +420,18 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
 
         metrics.update(_prefix_metrics(ml_model.evaluate(val_features), "val_ml"))
         metrics.update(_prefix_metrics(ml_model.evaluate(test_features), "test_ml"))
+        n_bins = self.config.calibration.n_bins
+        for split_name, split_df in (("val", val_features), ("test", test_features)):
+            metrics.update(
+                _prefix_metrics(
+                    calibration_metrics(
+                        split_df[self.config.target].to_numpy(),
+                        ml_model.predict_proba(split_df),
+                        n_bins,
+                    ),
+                    f"{split_name}_cal",
+                )
+            )
 
         zpd_ranked = extras.get("zpd_ranked")
         zpd_model = extras.get("zpd_model")
@@ -467,6 +495,8 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             "param_source_requested": self.param_source,
             "yaml_tuning_enabled": self._yaml_tuning_enabled(),
             "model_params": training.model_config.model_params.model_dump(),
+            "calibration": self.config.calibration.model_dump(),
+            "splitter": self.config.splitter.model_dump(),
         }
         if training.tuning_checkpoint is not None:
             run_info["tuning_checkpoint_path"] = str(
@@ -507,6 +537,12 @@ class HistoryBasedPipeline(BasePipeline[HistoryBasedPipelineConfig]):
             json.dump(run_info, run_info_file, indent=2)
 
         test_export_df.to_csv(out_path / "test_ranked.csv", index=False)
+        test_features = artifacts.extras["test_features"]
+        reliability_table(
+            test_features[self.config.target].to_numpy(),
+            artifacts.extras["ml_model"].predict_proba(test_features),
+            self.config.calibration.n_bins,
+        ).to_csv(out_path / "reliability_test.csv", index=False)
 
         if training.tuning_result is not None:
             save_tuning_checkpoint(
@@ -563,6 +599,19 @@ if __name__ == "__main__":
         ),
     )
     parser.add_argument(
+        "--calibration",
+        type=str,
+        choices=("none", "platt", "isotonic"),
+        default=None,
+        help="Override calibration.method (fitted on validation predictions)",
+    )
+    parser.add_argument(
+        "--n-trials",
+        type=int,
+        default=None,
+        help="Override the selected model's tuning.n_trials (equal tuning budget)",
+    )
+    parser.add_argument(
         "--seed",
         type=int,
         default=None,
@@ -584,6 +633,19 @@ if __name__ == "__main__":
     if cli_args.seed is not None:
         pipeline_config.splitter = pipeline_config.splitter.model_copy(
             update={"seed": cli_args.seed}
+        )
+    if cli_args.calibration is not None:
+        pipeline_config.calibration = pipeline_config.calibration.model_copy(
+            update={"method": cli_args.calibration}
+        )
+    if cli_args.n_trials is not None:
+        selected_config, _selected_cls, _selected_val_fit = get_subconfig(
+            pipeline_config, cast(ModelKey, cli_args.model)
+        )
+        if selected_config.tuning is None:
+            raise SystemExit(f"--n-trials: no tuning block for {cli_args.model}")
+        selected_config.tuning = selected_config.tuning.model_copy(
+            update={"n_trials": cli_args.n_trials}
         )
     pipeline = HistoryBasedPipeline(
         pipeline_config,

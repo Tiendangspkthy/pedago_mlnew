@@ -41,22 +41,27 @@ xgb_config:
 
   tuning:
     enabled: true
-    n_trials: 5
+    n_trials: 40
     study_name: xgb_hyperparameter_tuning
-    direction: maximize
-    metric: f1
+    direction: minimize
+    metric: log_loss
     seed: 12
     search_space:
+      n_estimators:
+        type: int
+        distribution: uniform
+        low: 100
+        high: 600
       learning_rate:
         type: float
         distribution: loguniform
-        low: 1.0e-5
-        high: 1.0e-2
+        low: 1.0e-2
+        high: 3.0e-1
       max_depth:
         type: int
         distribution: uniform
         low: 2
-        high: 10
+        high: 8
       min_child_weight:
         type: float
         distribution: uniform
@@ -67,6 +72,16 @@ xgb_config:
         distribution: uniform
         low: 0.6
         high: 1.0
+      colsample_bytree:
+        type: float
+        distribution: uniform
+        low: 0.6
+        high: 1.0
+      reg_lambda:
+        type: float
+        distribution: loguniform
+        low: 1.0e-1
+        high: 1.0e+1
 
   output:
     score_col: pred_proba
@@ -100,12 +115,17 @@ ncf_config:
 
   tuning:
     enabled: false  # false auto load from checkpoint; use --params-source config to run model params
-    n_trials: 50
+    n_trials: 40
     study_name: ncf_hyperparameter_tuning
-    direction: maximize
-    metric: f1
+    direction: minimize
+    metric: log_loss
     seed: 12
     search_space:
+      weight_decay:
+        type: float
+        distribution: loguniform
+        low: 1.0e-6
+        high: 1.0e-3
       embedding_dim:
         type: int
         distribution: uniform
@@ -214,7 +234,7 @@ rasch_config:
 
   tuning:
     enabled: true
-    n_trials: 30
+    n_trials: 40
     study_name: rasch_hyperparameter_tuning
     direction: minimize
     metric: log_loss
@@ -235,6 +255,12 @@ rasch_config:
     score_col: pred_proba
     prediction_col: prediction
     rank_col: rank
+
+calibration:
+  # Post-hoc calibration of P(correct), fitted on validation predictions:
+  # none | platt | isotonic. ZPD/Flow rerank on the (calibrated) probability.
+  method: none
+  n_bins: 10  # equal-width bins for ECE / reliability_test.csv
 
 zpd_config:
   model_name: zpd

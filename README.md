@@ -349,6 +349,27 @@ uv run python -m pedago_ml.aggregate outputs/$USER/seeds/seed_*/history_based/ra
     --label rasch --out outputs/$USER/seeds/rasch_summary.csv
 ```
 
+### Equal-budget tuning and probability calibration
+
+ZPD / Flow rerank on the *value* of P(correct), so probabilities should be
+calibrated, and model comparisons need the same tuning budget. Every model's
+`tuning` block minimizes validation `log_loss`; `--n-trials` sets the same
+budget for all. `--calibration platt|isotonic` wraps the fitted model with a
+calibrator fitted on validation predictions (`calibration` block in the YAML,
+default `none`). Every run reports `val_cal_*` / `test_cal_*` (Brier, ECE, MCE)
+and writes `reliability_test.csv` (equal-width bins) for reliability diagrams.
+
+```bash
+uv run python -m pedago_ml.pipelines.history_based --model xgb --seed 12 \
+    --params-source tune --n-trials 40 --calibration none \
+    --output-dir outputs/$USER/step5/none/seed_12
+# reuse the tuned params for a calibrated variant (same base model):
+mkdir -p outputs/$USER/step5/platt/seed_12/xgb
+cp outputs/$USER/step5/none/seed_12/xgb/tuning_result.json outputs/$USER/step5/platt/seed_12/xgb/
+uv run python -m pedago_ml.pipelines.history_based --model xgb --seed 12 \
+    --params-source tuned --calibration platt --output-dir outputs/$USER/step5/platt/seed_12
+```
+
 ### Format and style
 
 ```bash

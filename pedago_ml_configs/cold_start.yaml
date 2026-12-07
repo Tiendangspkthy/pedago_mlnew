@@ -40,6 +40,10 @@ posterior_config:
   estimator: mean
 
 selector_config:
+  # adaptive: score-based selection below; random / fixed: non-adaptive baselines
+  # (fixed = same sequence for all students, by expected information under the prior)
+  strategy: adaptive
+  seed: 12
   info_weight: 1.0
   zpd:
     # filter: hard band (only in-band items eligible); weighted: + weight * zpd_score

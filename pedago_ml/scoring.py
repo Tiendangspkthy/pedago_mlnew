@@ -22,6 +22,8 @@ class ColdStartSelector:
 
     Score: info_weight * I - lambda_penalty * D, plus the ZPD handling chosen by
     ``config.zpd.mode`` ("filter" hard band, "weighted" soft term, "off").
+    ``config.strategy`` "random" / "fixed" replace the argmax with a baseline
+    policy; candidates are still scored so traces keep the same columns.
     """
 
     def __init__(
@@ -33,6 +35,24 @@ class ColdStartSelector:
         self.config = config
         self.item_col = item_col
         self.difficulty_col = difficulty_col
+        self._fixed_rank: dict[int, int] | None = None
+
+    def prepare_fixed_order(
+        self, item_bank_df: pd.DataFrame, prior: PosteriorState
+    ) -> None:
+        """Rank the item bank once by expected information under the prior.
+
+        Used by strategy="fixed": every student gets this same sequence.
+        """
+        beta = item_bank_df[self.difficulty_col].astype(np.float64).to_numpy()
+        _, expected_info = self._expected_response_stats(beta, prior)
+        order = pd.DataFrame(
+            {
+                "qid": item_bank_df[self.item_col].astype(int).to_numpy(),
+                "info": expected_info,
+            }
+        ).sort_values(["info", "qid"], ascending=[False, True])
+        self._fixed_rank = {int(q): rank for rank, q in enumerate(order["qid"])}
 
     @staticmethod
     def _sigmoid(x: np.ndarray) -> np.ndarray:
@@ -187,13 +207,40 @@ class ColdStartSelector:
         out = out.sort_values("final_score", ascending=False).reset_index(drop=True)
         return out
 
+    def _baseline_choice(
+        self, scored: pd.DataFrame, rng: np.random.Generator | None
+    ) -> int:
+        qids = np.sort(scored[self.item_col].astype(int).to_numpy())
+        if self.config.strategy == "random":
+            generator = (
+                rng if rng is not None else np.random.default_rng(self.config.seed)
+            )
+            return int(generator.choice(qids))
+
+        fixed_rank = self._fixed_rank
+        if fixed_rank is None:
+            raise ValueError(
+                "Call prepare_fixed_order() before using strategy='fixed'."
+            )
+        return int(min(qids, key=lambda qid: fixed_rank[int(qid)]))
+
     def select_next_question(
         self,
         candidate_df: pd.DataFrame,
         posterior: PosteriorState,
         asked_history: pd.DataFrame,
+        rng: np.random.Generator | None = None,
     ) -> SelectionResult:
-        """Pick the highest-scoring candidate question."""
+        """Pick the next question; the chosen one is row 0 of scored_candidates.
+
+        ``rng`` is only used by strategy="random" (pass one per student).
+        """
         scored = self.score_candidates(candidate_df, posterior, asked_history)
-        qid = int(scored.iloc[0][self.item_col])
+        if self.config.strategy == "adaptive":
+            qid = int(scored.iloc[0][self.item_col])
+            return SelectionResult(selected_question_id=qid, scored_candidates=scored)
+
+        qid = self._baseline_choice(scored, rng)
+        is_chosen = scored[self.item_col].astype(int) == qid
+        scored = pd.concat([scored[is_chosen], scored[~is_chosen]], ignore_index=True)
         return SelectionResult(selected_question_id=qid, scored_candidates=scored)

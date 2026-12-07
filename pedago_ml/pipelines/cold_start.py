@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from pedago_ml.base.pipeline import BasePipeline, PipelineArtifacts
@@ -146,6 +147,7 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
             self.config.target
         ].to_dict()
 
+        rng = np.random.default_rng([self.config.selector_config.seed, student_id])
         step_idx = 0
         while True:
             step_idx += 1
@@ -156,7 +158,9 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
             if candidates.empty:
                 break
 
-            choice = self.selector.select_next_question(candidates, posterior, asked)
+            choice = self.selector.select_next_question(
+                candidates, posterior, asked, rng=rng
+            )
             top = choice.scored_candidates.iloc[0]
             qid = int(top[self.config.item_id])
             response = int(lookup[qid])
@@ -211,6 +215,8 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         rasch = RaschModel(self.config, self.config.rasch_config)
         rasch.fit(calibration_df)
         item_bank = self._build_item_bank(eval_df, rasch)
+        if self.config.selector_config.strategy == "fixed":
+            self.selector.prepare_fixed_order(item_bank, self.updater.initialize())
 
         summary_rows: list[dict[str, Any]] = []
         step_rows: list[dict[str, Any]] = []
@@ -293,6 +299,13 @@ if __name__ == "__main__":
         help="Directory for pipeline outputs (default: output_dir from the YAML)",
     )
     parser.add_argument(
+        "--strategy",
+        type=str,
+        choices=("adaptive", "random", "fixed"),
+        default=None,
+        help="Override selector_config.strategy (random / fixed are baselines)",
+    )
+    parser.add_argument(
         "--zpd-mode",
         type=str,
         choices=("filter", "weighted", "off"),
@@ -304,6 +317,10 @@ if __name__ == "__main__":
     pipeline_config = ColdStartPipelineConfig.load_config(cli_args.config)
     if cli_args.output_dir is not None:
         pipeline_config.output_dir = Path(cli_args.output_dir)
+    if cli_args.strategy is not None:
+        pipeline_config.selector_config = pipeline_config.selector_config.model_copy(
+            update={"strategy": cli_args.strategy}
+        )
     if cli_args.zpd_mode is not None:
         zpd_config = pipeline_config.selector_config.zpd
         pipeline_config.selector_config.zpd = zpd_config.model_copy(

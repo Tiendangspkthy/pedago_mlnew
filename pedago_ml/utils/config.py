@@ -364,6 +364,17 @@ class ColdStartZPDConfig(BaseModel):
 
 
 class ColdStartSelectorConfig(BaseModel):
+    """Next-question policy for cold-start episodes.
+
+    strategy:
+      - "adaptive": score candidates (information, ZPD per zpd.mode, similarity).
+      - "random":   uniform random unasked item (baseline; seeded per student).
+      - "fixed":    same non-adaptive sequence for every student, ordered by
+                    expected Fisher information under the prior (baseline).
+    """
+
+    strategy: Literal["adaptive", "random", "fixed"] = "adaptive"
+    seed: int = 12
     info_weight: float = 0.5
     zpd: ColdStartZPDConfig = ColdStartZPDConfig()
     similarity: SimilarityPenaltyConfig = SimilarityPenaltyConfig()

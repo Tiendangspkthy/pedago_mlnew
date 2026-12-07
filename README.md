@@ -302,9 +302,10 @@ Recommended ablation settings:
 | ML + ZPD | Adjust ranking using ZPD score |
 | ML + Flow | Adjust ranking using Flow score |
 | ML + ZPD + Flow | Combine ML score with multiple educational-theory constraints |
-| Rasch-only | Select questions using psychometric difficulty only |
-| Rasch + information gain | Select questions using expected information |
-| Rasch + information gain + ZPD | Combine diagnostic informativeness with pedagogical suitability |
+| Random (cold-start baseline) | Uniformly random unasked question; `--strategy random` |
+| Fixed test (cold-start baseline) | Same sequence for every student, ordered by expected information under the prior; `--strategy fixed` |
+| Rasch + information gain (CAT) | Max expected information, no ZPD, no similarity penalty; `--zpd-mode off` with `similarity.lambda_penalty: 0` |
+| Rasch + information gain + ZPD | Combine diagnostic informativeness with pedagogical suitability; `--zpd-mode filter` (hard band, default) or `--zpd-mode weighted` (soft term) |
 
 The key research question is whether educational-theory-aware ranking improves adaptive question selection compared with pure model-based ranking.
 

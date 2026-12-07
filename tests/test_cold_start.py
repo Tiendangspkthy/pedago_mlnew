@@ -2,6 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pedago_ml.features.splitter import ColdStartSplitter
 from pedago_ml.psychometrics.ability_estimator import GridAbilityEstimator
@@ -193,3 +194,60 @@ def test_selector_zpd_filter_falls_back_when_no_candidate_in_band():
 
     assert not bool(scored.iloc[0]["in_zpd"])
     assert np.isfinite(float(scored.iloc[0]["final_score"]))
+
+
+def _baseline_bank() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {"QuestionID": 501, "item_difficulty": 2.5, "Topic": "algebra"},
+            {"QuestionID": 502, "item_difficulty": 0.1, "Topic": "number"},
+            {"QuestionID": 503, "item_difficulty": -1.0, "Topic": "geometry"},
+            {"QuestionID": 504, "item_difficulty": -3.0, "Topic": "number"},
+        ]
+    )
+
+
+def test_selector_random_strategy_is_seeded_and_puts_choice_first():
+    config = ColdStartPipelineConfig.load_config(CONFIG_PATH)
+    config.selector_config.strategy = "random"
+    selector = ColdStartSelector(config.selector_config)
+    posterior = GridPosteriorUpdater(config.posterior_config).initialize()
+
+    picks = [
+        selector.select_next_question(
+            _baseline_bank(), posterior, pd.DataFrame(), rng=np.random.default_rng(7)
+        )
+        for _ in range(2)
+    ]
+
+    assert picks[0].selected_question_id == picks[1].selected_question_id
+    assert int(picks[0].scored_candidates.iloc[0]["QuestionID"]) == (
+        picks[0].selected_question_id
+    )
+    many = {
+        selector.select_next_question(
+            _baseline_bank(), posterior, pd.DataFrame(), rng=np.random.default_rng(s)
+        ).selected_question_id
+        for s in range(30)
+    }
+    assert len(many) > 1
+
+
+def test_selector_fixed_strategy_follows_prior_information_order():
+    config = ColdStartPipelineConfig.load_config(CONFIG_PATH)
+    config.selector_config.strategy = "fixed"
+    selector = ColdStartSelector(config.selector_config)
+    prior = GridPosteriorUpdater(config.posterior_config).initialize()
+    bank = _baseline_bank()
+
+    with pytest.raises(ValueError):
+        selector.select_next_question(bank, prior, pd.DataFrame())
+
+    selector.prepare_fixed_order(bank, prior)
+    first = selector.select_next_question(bank, prior, pd.DataFrame())
+    rest = bank[bank["QuestionID"] != first.selected_question_id]
+    second = selector.select_next_question(rest, prior, bank.iloc[:0])
+
+    # Prior is N(0, 1): beta=0.1 is most informative, then beta=-1.0.
+    assert first.selected_question_id == 502
+    assert second.selected_question_id == 503

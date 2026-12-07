@@ -18,7 +18,11 @@ class SelectionResult:
 
 
 class ColdStartSelector:
-    """Score/select next question for cold-start diagnosis (constrained ZPD only)."""
+    """Score/select next question for cold-start diagnosis.
+
+    Score: info_weight * I - lambda_penalty * D, plus the ZPD handling chosen by
+    ``config.zpd.mode`` ("filter" hard band, "weighted" soft term, "off").
+    """
 
     def __init__(
         self,
@@ -50,6 +54,12 @@ class ColdStartSelector:
         """Diagnostic distance to target probability (lower is better)."""
         _, target, _ = self._zpd_bounds()
         return np.abs(expected_p - target).astype(np.float32)
+
+    def _zpd_score(self, expected_p: np.ndarray) -> np.ndarray:
+        """Soft ZPD score: max(0, 1 - |p - target| / tolerance), in [0, 1]."""
+        _, target, _ = self._zpd_bounds()
+        tolerance = float(self.config.zpd.tolerance)
+        return np.clip(1.0 - np.abs(expected_p - target) / tolerance, 0.0, 1.0)
 
     @staticmethod
     def _category_columns(df: pd.DataFrame) -> list[str]:
@@ -119,13 +129,35 @@ class ColdStartSelector:
         expected_info = (weights[:, None] * (p_theta * (1.0 - p_theta))).sum(axis=0)
         return expected_p, expected_info
 
+    def _final_score(
+        self,
+        expected_info: np.ndarray,
+        similarity_penalty: np.ndarray,
+        in_zpd: np.ndarray,
+        zpd_score: np.ndarray,
+    ) -> np.ndarray:
+        """Combine information, similarity penalty and ZPD according to zpd.mode.
+
+        Ineligible candidates (outside the band in "filter" mode) get -inf.
+        """
+        score = float(self.config.info_weight) * expected_info - float(
+            self.config.similarity.lambda_penalty
+        ) * similarity_penalty.astype(np.float64)
+
+        mode = self.config.zpd.mode
+        if mode == "weighted":
+            score = score + float(self.config.zpd.weight) * zpd_score
+        if mode == "filter" and bool(in_zpd.any()):
+            return np.where(in_zpd, score, -np.inf)
+        return score
+
     def score_candidates(
         self,
         candidate_df: pd.DataFrame,
         posterior: PosteriorState,
         asked_history: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Rank candidates with constrained ZPD, information, and similarity."""
+        """Rank candidates by information, ZPD (per mode), and similarity."""
         if candidate_df.empty:
             raise ValueError("candidate_df must not be empty.")
         if self.difficulty_col not in candidate_df.columns:
@@ -139,21 +171,17 @@ class ColdStartSelector:
         zpd_distance = self._zpd_distance_to_target(expected_p)
         similarity_penalty = self._similarity_penalty(candidate_df, asked_history)
 
-        info_term = float(self.config.info_weight) * expected_info
-        penalty_term = float(self.config.similarity.lambda_penalty) * similarity_penalty
-
-        eligible = in_zpd
-        if not bool(eligible.any()):
-            eligible = np.ones(len(candidate_df), dtype=bool)
-
-        final_score = np.full(len(candidate_df), -np.inf, dtype=np.float64)
-        final_score[eligible] = info_term[eligible] - penalty_term[eligible]
+        zpd_score = self._zpd_score(expected_p)
+        final_score = self._final_score(
+            expected_info, similarity_penalty, in_zpd, zpd_score
+        )
 
         out = candidate_df.copy()
         out["expected_p"] = expected_p.astype(np.float32)
         out["expected_info"] = expected_info.astype(np.float32)
         out["zpd_distance"] = zpd_distance
         out["in_zpd"] = in_zpd.astype(bool)
+        out["zpd_score"] = zpd_score.astype(np.float32)
         out["similarity_penalty"] = similarity_penalty.astype(np.float32)
         out["final_score"] = final_score.astype(np.float32)
         out = out.sort_values("final_score", ascending=False).reset_index(drop=True)

@@ -132,3 +132,64 @@ def test_selector_constrained_zpd_filters_out_of_band_candidates():
     assert not np.isfinite(
         float(scored.loc[scored["QuestionID"] == 201, "final_score"].iloc[0])
     )
+
+
+def _zpd_mode_candidates() -> pd.DataFrame:
+    # Under the N(0, 1) prior: 301 has high information but expected_p below the
+    # ZPD band; 302 is easier (expected_p inside the band, lower information).
+    return pd.DataFrame(
+        [
+            {"QuestionID": 301, "item_difficulty": 0.0, "Topic": "algebra"},
+            {"QuestionID": 302, "item_difficulty": -0.8, "Topic": "algebra"},
+        ]
+    )
+
+
+def test_selector_zpd_off_picks_max_information():
+    config = ColdStartPipelineConfig.load_config(CONFIG_PATH)
+    config.selector_config.zpd.mode = "off"
+    selector = ColdStartSelector(config.selector_config)
+    posterior = GridPosteriorUpdater(config.posterior_config).initialize()
+
+    scored = selector.score_candidates(
+        _zpd_mode_candidates(), posterior, pd.DataFrame()
+    )
+
+    assert int(scored.iloc[0]["QuestionID"]) == 301
+    assert not bool(scored.iloc[0]["in_zpd"])
+    assert np.isfinite(scored["final_score"].to_numpy()).all()
+
+
+def test_selector_zpd_weighted_adds_soft_score():
+    config = ColdStartPipelineConfig.load_config(CONFIG_PATH)
+    config.selector_config.zpd.mode = "weighted"
+    config.selector_config.zpd.weight = 1.0
+    selector = ColdStartSelector(config.selector_config)
+    posterior = GridPosteriorUpdater(config.posterior_config).initialize()
+
+    scored = selector.score_candidates(
+        _zpd_mode_candidates(), posterior, pd.DataFrame()
+    )
+    row = scored.set_index("QuestionID")
+
+    expected = (
+        config.selector_config.info_weight * row["expected_info"] + row["zpd_score"]
+    )
+    assert int(scored.iloc[0]["QuestionID"]) == 302
+    assert np.isfinite(scored["final_score"].to_numpy()).all()
+    np.testing.assert_allclose(row["final_score"], expected, rtol=1e-5)
+    assert ((row["zpd_score"] >= 0.0) & (row["zpd_score"] <= 1.0)).all()
+
+
+def test_selector_zpd_filter_falls_back_when_no_candidate_in_band():
+    config = ColdStartPipelineConfig.load_config(CONFIG_PATH)
+    selector = ColdStartSelector(config.selector_config)
+    posterior = GridPosteriorUpdater(config.posterior_config).initialize()
+    candidates = pd.DataFrame(
+        [{"QuestionID": 401, "item_difficulty": 3.0, "Topic": "algebra"}]
+    )
+
+    scored = selector.score_candidates(candidates, posterior, pd.DataFrame())
+
+    assert not bool(scored.iloc[0]["in_zpd"])
+    assert np.isfinite(float(scored.iloc[0]["final_score"]))

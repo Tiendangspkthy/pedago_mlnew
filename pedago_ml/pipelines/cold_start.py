@@ -182,6 +182,7 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
                     "expected_info": float(top["expected_info"]),
                     "zpd_distance": float(top["zpd_distance"]),
                     "in_zpd": bool(top["in_zpd"]),
+                    "zpd_score": float(top["zpd_score"]),
                     "similarity_penalty": float(top["similarity_penalty"]),
                     "final_score": float(top["final_score"]),
                     "posterior_variance_before": float(prior_summary.variance),
@@ -274,8 +275,40 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
 
 
 if __name__ == "__main__":
-    DEFAULT_CONFIG_PATH = "pedago_ml_configs/cold_start.yaml"
-    pipeline_config = ColdStartPipelineConfig.load_config(DEFAULT_CONFIG_PATH)
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Run the cold-start diagnostic question-selection pipeline."
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        default="pedago_ml_configs/cold_start.yaml",
+        help="Pipeline YAML path",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        default=None,
+        help="Directory for pipeline outputs (default: output_dir from the YAML)",
+    )
+    parser.add_argument(
+        "--zpd-mode",
+        type=str,
+        choices=("filter", "weighted", "off"),
+        default=None,
+        help="Override selector_config.zpd.mode from the YAML",
+    )
+    cli_args = parser.parse_args()
+
+    pipeline_config = ColdStartPipelineConfig.load_config(cli_args.config)
+    if cli_args.output_dir is not None:
+        pipeline_config.output_dir = Path(cli_args.output_dir)
+    if cli_args.zpd_mode is not None:
+        zpd_config = pipeline_config.selector_config.zpd
+        pipeline_config.selector_config.zpd = zpd_config.model_copy(
+            update={"mode": cli_args.zpd_mode}
+        )
     pipeline = ColdStartPipeline(pipeline_config)
 
     out_path = pipeline_config.output_dir

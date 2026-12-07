@@ -329,11 +329,22 @@ class SimilarityPenaltyConfig(BaseModel):
 
 
 class ColdStartZPDConfig(BaseModel):
-    """Hard ZPD band on expected response probability P(correct | posterior)."""
+    """ZPD band on expected response probability P(correct | posterior).
 
+    mode:
+      - "filter":   hard constraint; only in-band candidates are eligible
+                    (falls back to all candidates when none is in band).
+      - "weighted": soft term; score += weight * max(0, 1 - |p - target| / tolerance).
+      - "off":      ZPD ignored when scoring (classic max-information CAT baseline
+                    when similarity.lambda_penalty is also 0).
+    """
+
+    mode: Literal["filter", "weighted", "off"] = "filter"
     lower_probability: float = 0.55
     target_probability: float = 0.65
     upper_probability: float = 0.75
+    weight: float = 1.0
+    tolerance: float = 0.25
 
     @model_validator(mode="after")
     def validate_bounds(self) -> "ColdStartZPDConfig":
@@ -345,6 +356,10 @@ class ColdStartZPDConfig(BaseModel):
                 "ZPD bounds must satisfy lower_probability <= "
                 "target_probability <= upper_probability"
             )
+        if self.weight < 0:
+            raise ValueError("ZPD weight must be >= 0")
+        if self.tolerance <= 0:
+            raise ValueError("ZPD tolerance must be > 0")
         return self
 
 

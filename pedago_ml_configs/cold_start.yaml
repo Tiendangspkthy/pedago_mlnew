@@ -42,9 +42,15 @@ posterior_config:
 selector_config:
   info_weight: 1.0
   zpd:
+    # filter: hard band (only in-band items eligible); weighted: + weight * zpd_score
+    # with zpd_score = max(0, 1 - |p - target| / tolerance); off: ignore ZPD
+    # (off + similarity.lambda_penalty: 0 = classic max-information CAT baseline)
+    mode: filter
     lower_probability: 0.55
     target_probability: 0.65
     upper_probability: 0.75
+    weight: 1.0
+    tolerance: 0.25
   similarity:
     topic_weight: 0.5
     category_weight: 0.5

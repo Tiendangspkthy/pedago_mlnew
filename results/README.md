@@ -38,6 +38,10 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `reproduce_step8.sh`, `make_step8.py` | Chạy lại bước 8 (khoảng 53 phút; gồm cả w ∈ {0,25; 0,30; 0,35} của bước 6) và sinh bảng |
 | `stats/tables.md`, `stats/stats.csv` | **Kiểm định thống kê** có ghép cặp, đơn vị là học sinh (66 phép so sánh, hiệu chỉnh Holm) |
 | `make_stats.py` | Sinh `stats/*` từ output của bước 5 và bước 4 (khoảng 4 phút) |
+| **`paper/PLAN.md`** | **Kế hoạch paper: bảng và hình chốt, vị trí từng mục, đóng góp C1–C4, phản hồi góp ý reviewer** |
+| `paper/tables.md`, `paper/tables.tex` | 4 bảng chính T2–T5 (Markdown + LaTeX booktabs) |
+| `paper/figures/` | Các hình chính đặt tên theo paper (Hình 2–5, A1), dạng `.pdf` và `.png` |
+| `make_paper.py` | Sinh `paper/tables.*` và `paper/figures/` chỉ từ các CSV trong `results/` |
 
 Cột trong CSV: `metric, label, mean, std (ddof=1), min, max, n`. `label` là tên mô hình (`rasch`, `xgb`, `knowledge_tracing`, `ncf`) hoặc tên chính sách (`random`, `fixed`, `cat`, `weighted`, `filter`).
 

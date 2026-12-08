@@ -1,4 +1,8 @@
-"""Build the English manuscript (PDF) from the committed results.
+"""Build the English manuscript from the committed results, in two forms:
+
+- OUT_PDF: PDF rendered with reportlab in the Springer Nature journal style;
+- latex/ and latex.zip next to OUT_PDF: main.tex for the Springer Nature LaTeX
+  template (sn-jnl, APA option) plus figures, to compile with pdfLaTeX on Overleaf.
 
     PYTHONPATH=results/paper uv run --no-project --with reportlab --with pandas \
         python -m en.build results results/paper/manuscript_en.pdf
@@ -15,6 +19,8 @@ from pathlib import Path
 
 from . import back, front, results
 from .common import Manuscript, Results
+from .pdf import PdfRenderer
+from .tex import TexRenderer
 
 TABLES = ["notation", "setup", "pred", "hist", "cold", "sens", "selfref", "stats"]
 FIGURES = ["framework", "reliability", "curve", "weight", "band"]
@@ -42,12 +48,9 @@ def main() -> None:
     back.declarations(m)
     back.references(m)
     back.appendices(m, figs)
-    m.build(
-        out,
-        title=front.TITLE,
-        author="Nguyen Hai Yen et al.",
-        running_head="Pedagogically constrained adaptive question selection",
-    )
+    PdfRenderer().render(m, out, title=front.TITLE, author="Nguyen Hai Yen et al.")
+    zpath = TexRenderer().render(m, out.parent / "latex", title=front.TITLE)
+    print("wrote", zpath)
     print("wrote", out)
 
 

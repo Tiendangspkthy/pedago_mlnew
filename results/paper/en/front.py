@@ -11,22 +11,37 @@ TITLE = (
 )
 
 
+SHORT_TITLE = "Pedagogically constrained adaptive question selection"
+
+
 def title_page(m: Manuscript) -> None:
-    m.space(10)
-    m.p(TITLE, "title")
-    m.p("Nguyen Hai Yen<super>a,*</super>, [Co-author name]<super>b</super>", "center")
-    m.p(
-        """<super>a</super> [Department, Institution, City, Country]<br/>
-        <super>b</super> [Department, Institution, City, Country]<br/>
-        <super>*</super> Corresponding author: [e-mail address]""",
-        "small",
+    m.front(
+        TITLE,
+        SHORT_TITLE,
+        authors=[
+            {
+                "first": "Hai Yen",
+                "last": "Nguyen",
+                "affil": [1],
+                "corresponding": True,
+                "email": "[e-mail address]",
+            },
+            {
+                "first": "[Co-author",
+                "last": "name]",
+                "affil": [2],
+                "corresponding": False,
+            },
+        ],
+        affils=[
+            "[Department], [Institution], [City], [Country]",
+            "[Department], [Institution], [City], [Country]",
+        ],
     )
-    m.space(6)
 
 
 def abstract(m: Manuscript) -> None:
-    m.h("Abstract")
-    m.p(
+    m.abstract(
         """Adaptive practice systems typically select the next question by ranking items on the
         probability of a correct response predicted by a machine-learning model. We show that, when
         evaluated against an independent reference model, this accuracy-oriented ranking
@@ -48,12 +63,14 @@ def abstract(m: Manuscript) -> None:
         ability-estimation error statistically indistinguishable from computerized adaptive
         testing. Self-referential evaluation reversed the ranking of the predictors. We derive
         configuration guidelines for the framework.""",
-        "abstract",
-    )
-    m.p(
-        """<b>Keywords:</b> adaptive learning; zone of proximal development; item response theory;
-        computerized adaptive testing; probability calibration; offline evaluation""",
-        "abstract",
+        [
+            "adaptive learning",
+            "zone of proximal development",
+            "item response theory",
+            "computerized adaptive testing",
+            "probability calibration",
+            "offline evaluation",
+        ],
     )
 
 
@@ -251,6 +268,7 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
     m.eq(
         "<i>p̃<sub>ui</sub></i> = σ(<i>a</i> · logit(<i>p̂<sub>ui</sub></i>) + <i>b</i>),",
         1,
+        r"\tilde{p}_{ui} = \sigma\bigl(a \cdot \operatorname{logit}(\hat{p}_{ui}) + b\bigr),",
     )
     m.p(
         """where σ is the logistic function. Since the transformation is strictly increasing (for
@@ -266,11 +284,13 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         """<i>s</i>(<i>p</i>) = 1 − (1 − <i>m</i>) · |<i>p</i> − <i>p</i>*| / <i>d</i>(<i>p</i>),
         &nbsp; if <i>l</i> ≤ <i>p</i> ≤ <i>h</i>,""",
         "2a",
+        r"s(p) = 1 - (1 - m)\,\frac{|p - p^{*}|}{d(p)}, \quad \text{if } l \le p \le h,",
     )
     m.eq(
         """<i>s</i>(<i>p</i>) = <i>m</i> · max(0, 1 − dist(<i>p</i>, [<i>l</i>, <i>h</i>]) /
         <i>τ</i>), &nbsp; otherwise,""",
         "2b",
+        r"s(p) = m \cdot \max\Bigl(0,\; 1 - \frac{\operatorname{dist}(p, [l, h])}{\tau}\Bigr), \quad \text{otherwise},",
     )
     m.p(
         """where <i>d</i>(<i>p</i>) = <i>p</i>* − <i>l</i> if <i>p</i> ≤ <i>p</i>* and <i>h</i> −
@@ -283,6 +303,7 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         """score<sub><i>ui</i></sub> = (1 − <i>w</i>) · <i>p̃<sub>ui</sub></i> + <i>w</i> ·
         <i>s</i>(<i>p̃<sub>ui</sub></i>),""",
         3,
+        r"\mathrm{score}_{ui} = (1 - w)\,\tilde{p}_{ui} + w\,s(\tilde{p}_{ui}),",
     )
     m.p(
         """and the <i>k</i> highest-scoring items are recommended. Setting <i>w</i> = 0 recovers the
@@ -316,6 +337,7 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         <i>w<sub>z</sub></i> · max(0, 1 − |<i>p̄<sub>i</sub></i> − <i>p</i>*| /
         <i>τ<sub>z</sub></i>),""",
         4,
+        r"S_i = \bar{I}_i - \lambda D_i + w_z \max\Bigl(0,\; 1 - \frac{|\bar{p}_i - p^{*}|}{\tau_z}\Bigr),",
     )
     m.p(
         """where <i>D<sub>i</sub></i> penalises repetition of the topic and category of the three most
@@ -449,6 +471,7 @@ def design(m: Manuscript) -> None:
         / Σ<sub><i>u</i></sub> min(<i>k</i>, <i>n<sub>u</sub></i>), &nbsp;&nbsp; <i>G</i> = (<i>R</i>
         − <i>R</i><sub>rand</sub>) / (<i>C</i> − <i>R</i><sub>rand</sub>),""",
         5,
+        r"C = \frac{\sum_u \min(k, n_u^{\mathrm{in}})}{\sum_u \min(k, n_u)}, \qquad G = \frac{R - R_{\mathrm{rand}}}{C - R_{\mathrm{rand}}},",
     )
     m.p(
         """where <i>R</i><sub>rand</sub> is the expected in-band rate of random selection. <i>G</i> = 0

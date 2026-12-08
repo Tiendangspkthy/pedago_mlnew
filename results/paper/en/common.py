@@ -1,147 +1,16 @@
-"""Shared layout, number formatting and result access for the English manuscript."""
+"""Number formatting, the manuscript recorder and result access (English manuscript).
 
+The manuscript is recorded as a list of operations; pdf.py renders it with reportlab
+and tex.py renders it as LaTeX for the Springer Nature template (sn-jnl).
+"""
+
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.units import cm
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (
-    CondPageBreak,
-    Image,
-    KeepTogether,
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
 
-FONT_DIRS = [
-    Path("/usr/share/fonts/truetype/dejavu"),
-    Path(
-        "/srv/pedago_ml/.venv/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf"
-    ),
-]
-FONTS = {
-    "Serif": "DejaVuSerif.ttf",
-    "Serif-Bold": "DejaVuSerif-Bold.ttf",
-    "Serif-Italic": "DejaVuSerif-Italic.ttf",
-    "Serif-BoldItalic": "DejaVuSerif-BoldItalic.ttf",
-    "Sans": "DejaVuSans.ttf",
-    "Sans-Bold": "DejaVuSans-Bold.ttf",
-    "Sans-Italic": "DejaVuSans-Oblique.ttf",
-    "Sans-BoldItalic": "DejaVuSans-BoldOblique.ttf",
-}
-TEXT = colors.HexColor("#191919")
-MUTED = colors.HexColor("#555555")
-RULE = colors.HexColor("#999999")
-HEAD_BG = colors.HexColor("#eef3fa")
-WIDTH_CM = 16.6  # A4 minus 2 × 2.2 cm margins
-
-
-def register_fonts() -> None:
-    for name, file in FONTS.items():
-        path = next(d / file for d in FONT_DIRS if (d / file).exists())
-        pdfmetrics.registerFont(TTFont(name, str(path)))
-    for fam in ("Serif", "Sans"):
-        pdfmetrics.registerFontFamily(
-            fam,
-            normal=fam,
-            bold=f"{fam}-Bold",
-            italic=f"{fam}-Italic",
-            boldItalic=f"{fam}-BoldItalic",
-        )
-
-
-def styles() -> dict[str, ParagraphStyle]:
-    body = ParagraphStyle(
-        "body",
-        fontName="Serif",
-        fontSize=10.5,
-        leading=15.5,
-        alignment=TA_JUSTIFY,
-        textColor=TEXT,
-        spaceAfter=7,
-    )
-    cell = ParagraphStyle(
-        "cell", fontName="Sans", fontSize=7.4, leading=9.4, alignment=TA_CENTER
-    )
-    return {
-        "body": body,
-        "bullet": ParagraphStyle(
-            "bullet", parent=body, leftIndent=16, bulletIndent=4, spaceAfter=4
-        ),
-        "h1": ParagraphStyle(
-            "h1",
-            fontName="Sans-Bold",
-            fontSize=12.5,
-            leading=16,
-            spaceBefore=14,
-            spaceAfter=7,
-            textColor=TEXT,
-        ),
-        "h2": ParagraphStyle(
-            "h2",
-            fontName="Sans-Bold",
-            fontSize=10.8,
-            leading=14,
-            spaceBefore=9,
-            spaceAfter=5,
-            textColor=TEXT,
-        ),
-        "title": ParagraphStyle(
-            "title",
-            fontName="Sans-Bold",
-            fontSize=16,
-            leading=21,
-            alignment=TA_CENTER,
-            spaceAfter=14,
-            textColor=TEXT,
-        ),
-        "center": ParagraphStyle("center", parent=body, alignment=TA_CENTER),
-        "small": ParagraphStyle(
-            "small", parent=body, fontSize=9, leading=12.5, alignment=TA_LEFT
-        ),
-        "abstract": ParagraphStyle(
-            "abstract",
-            parent=body,
-            fontSize=10,
-            leading=14.5,
-            leftIndent=14,
-            rightIndent=14,
-        ),
-        "eq": ParagraphStyle(
-            "eq", parent=body, alignment=TA_CENTER, spaceBefore=2, spaceAfter=6
-        ),
-        "caption": ParagraphStyle(
-            "caption",
-            fontName="Serif",
-            fontSize=9,
-            leading=12,
-            alignment=TA_JUSTIFY,
-            textColor=TEXT,
-            spaceBefore=3,
-            spaceAfter=12,
-        ),
-        "cell": cell,
-        "cell_l": ParagraphStyle("cell_l", parent=cell, alignment=TA_LEFT),
-        "cell_h": ParagraphStyle("cell_h", parent=cell, fontName="Sans-Bold"),
-        "ref": ParagraphStyle(
-            "ref",
-            parent=body,
-            fontSize=9.4,
-            leading=13,
-            leftIndent=18,
-            firstLineIndent=-18,
-            alignment=TA_LEFT,
-            spaceAfter=3,
-        ),
-    }
+WIDTH_CM = 16.6  # text width used for table column widths and figure sizes
 
 
 # ------------------------------------------------------------ number format
@@ -170,15 +39,22 @@ def mpm(x: pd.Series) -> str:
 
 
 # ------------------------------------------------------------------ layout
+@dataclass
+class Op:
+    kind: str
+    args: dict[str, Any] = field(default_factory=dict)
+
+
 class Manuscript:
-    """A flowable story with numbered tables/figures assigned from fixed keys."""
+    """Records the manuscript; numbers tables/figures from fixed keys."""
 
     def __init__(self, tables: list[str], figures: list[str]):
-        register_fonts()
-        self.s = styles()
-        self.story: list = []
+        self.ops: list[Op] = []
         self.tables, self.figures = tables, figures
         self.count = {"table": 0, "fig": 0}
+
+    def _add(self, kind: str, **args: Any) -> None:
+        self.ops.append(Op(kind, args))
 
     def tn(self, key: str) -> str:
         return f"Table {self.tables.index(key) + 1}"
@@ -186,105 +62,69 @@ class Manuscript:
     def fn(self, key: str) -> str:
         return f"Fig. {self.figures.index(key) + 1}"
 
-    def p(self, text: str, style: str = "body") -> None:
-        self.story.append(Paragraph(" ".join(text.split()), self.s[style]))
+    def front(
+        self, title: str, short_title: str, authors: list[dict], affils: list[str]
+    ):
+        """authors: [{"first", "last", "affil": [1-based ids], "corresponding": bool}]."""
+        self._add(
+            "front",
+            title=title,
+            short_title=short_title,
+            authors=authors,
+            affils=affils,
+        )
+
+    def abstract(self, text: str, keywords: list[str]) -> None:
+        self._add("abstract", text=" ".join(text.split()), keywords=keywords)
+
+    def p(self, text: str) -> None:
+        self._add("p", text=" ".join(text.split()))
 
     def h(self, text: str, level: int = 1) -> None:
-        self.story.append(CondPageBreak(3.2 * cm))
-        self.story.append(Paragraph(text, self.s["h1" if level == 1 else "h2"]))
+        self._add("h", text=text, level=level)
 
     def bullets(self, items: list[str]) -> None:
-        for it in items:
-            self.story.append(
-                Paragraph(" ".join(it.split()), self.s["bullet"], bulletText="•")
-            )
+        self._add("bullets", items=[" ".join(it.split()) for it in items])
 
-    def space(self, h: float) -> None:
-        self.story.append(Spacer(1, h))
-
-    def eq(self, text: str, number) -> None:
-        t = Table(
-            [[Paragraph(text, self.s["eq"]), Paragraph(f"({number})", self.s["body"])]],
-            colWidths=[15.2 * cm, 1.4 * cm],
-        )
-        t.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
-                ]
-            )
-        )
-        self.story.append(t)
+    def eq(self, text: str, number, tex: str) -> None:
+        self._add("eq", text=" ".join(text.split()), number=str(number), tex=tex)
 
     def table(self, key, caption, header, rows, widths, left_cols: int = 1) -> None:
         self.count["table"] += 1
         assert self.count["table"] == self.tables.index(key) + 1, key
         assert abs(sum(widths) - WIDTH_CM) < 0.05, (key, sum(widths))
-        s = self.s
-        data = [[Paragraph(h, s["cell_h"]) for h in header]]
-        for r in rows:
-            data.append(
-                [
-                    Paragraph(c, s["cell_l"] if j < left_cols else s["cell"])
-                    for j, c in enumerate(r)
-                ]
-            )
-        t = Table(data, colWidths=[w * cm for w in widths], repeatRows=1)
-        t.setStyle(
-            TableStyle(
-                [
-                    ("LINEABOVE", (0, 0), (-1, 0), 0.9, TEXT),
-                    ("LINEBELOW", (0, 0), (-1, 0), 0.5, RULE),
-                    ("LINEBELOW", (0, -1), (-1, -1), 0.9, TEXT),
-                    ("BACKGROUND", (0, 0), (-1, 0), HEAD_BG),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("TOPPADDING", (0, 0), (-1, -1), 2.2),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 3),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-                ]
-            )
+        self._add(
+            "table",
+            label=self.tn(key),
+            caption=" ".join(caption.split()),
+            header=header,
+            rows=rows,
+            widths=widths,
+            left_cols=left_cols,
         )
-        cap = Paragraph(
-            f"<b>{self.tn(key)}</b> " + " ".join(caption.split()), s["caption"]
-        )
-        self.story.append(KeepTogether([cap, t, Spacer(1, 12)]))
 
     def figure(self, key, path: Path, caption: str, width_cm: float = WIDTH_CM) -> None:
         self.count["fig"] += 1
         assert self.count["fig"] == self.figures.index(key) + 1, key
-        self.image(path, f"<b>{self.fn(key)}</b> " + caption, width_cm)
+        self.image(path, self.fn(key), caption, width_cm)
 
-    def image(self, path: Path, caption: str, width_cm: float = WIDTH_CM) -> None:
-        img = Image(str(path))
-        ratio = img.imageHeight / img.imageWidth  # read first: loads the image lazily
-        img.drawWidth, img.drawHeight = width_cm * cm, width_cm * cm * ratio
-        cap = Paragraph(" ".join(caption.split()), self.s["caption"])
-        self.story.append(KeepTogether([img, cap]))
-
-    def build(self, out: Path, title: str, author: str, running_head: str) -> None:
-        assert self.count == {"table": len(self.tables), "fig": len(self.figures)}
-
-        def deco(canvas, doc):
-            canvas.saveState()
-            canvas.setFont("Sans", 7.5)
-            canvas.setFillColor(MUTED)
-            canvas.drawString(2.2 * cm, 1.2 * cm, running_head)
-            canvas.drawRightString(A4[0] - 2.2 * cm, 1.2 * cm, str(doc.page))
-            canvas.restoreState()
-
-        doc = SimpleDocTemplate(
-            str(out),
-            pagesize=A4,
-            leftMargin=2.2 * cm,
-            rightMargin=2.2 * cm,
-            topMargin=2.0 * cm,
-            bottomMargin=2.0 * cm,
-            title=title,
-            author=author,
+    def image(self, path: Path, label: str, caption: str, width_cm: float = WIDTH_CM):
+        self._add(
+            "figure",
+            path=Path(path),
+            label=label,
+            caption=" ".join(caption.split()),
+            width_cm=width_cm,
         )
-        doc.build(self.story, onFirstPage=deco, onLaterPages=deco)
+
+    def ref(self, text: str) -> None:
+        self._add("ref", text=text)
+
+    def appendix(self) -> None:
+        self._add("appendix")
+
+    def check(self) -> None:
+        assert self.count == {"table": len(self.tables), "fig": len(self.figures)}
 
 
 # ------------------------------------------------------------------ results

@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-from reportlab.platypus import PageBreak, Paragraph
-
 from .common import Manuscript
 
 
@@ -234,15 +232,16 @@ def references(m: Manuscript) -> None:
     keys = [r.split(" (")[0] for r in REFERENCES]
     assert keys == sorted(keys, key=str.lower), "references must be alphabetical (APA)"
     for r in REFERENCES:
-        m.story.append(Paragraph(r, m.s["ref"]))
+        m.ref(r)
 
 
 def appendices(m: Manuscript, fig_dir: Path) -> None:
-    m.story.append(PageBreak())
+    m.appendix()
     m.h("Appendix A Stopping rule")
     m.image(
         fig_dir / "figA1_stopping_rule.png",
-        """<b>Fig. A1</b> Effect of the stopping threshold in the cold-start phase (at most 20
+        "Fig. A1",
+        """Effect of the stopping threshold in the cold-start phase (at most 20
         items): mean test length against the RMSE of <i>θ</i> (left) and the in-band rate (right)
         as the posterior-variance threshold varies (threshold values are annotated on the CAT
         curve). The in-band rate decreases for longer tests because the 30-item bank runs out of

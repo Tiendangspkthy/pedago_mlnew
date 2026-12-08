@@ -1,4 +1,9 @@
-"""Figure 1: framework diagram (Vietnamese labels)."""
+"""Figure 1: framework diagram.
+
+    python fig1_framework.py OUT.png [vi|en]
+
+Labels are written in Vietnamese; with "en" each one is replaced from EN.
+"""
 
 import sys
 
@@ -18,6 +23,31 @@ fig, ax = plt.subplots(figsize=(10, 5.6))
 ax.set_xlim(0, 100)
 ax.set_ylim(0, 60)
 ax.axis("off")
+LANG = sys.argv[2] if len(sys.argv) > 2 else "vi"
+EN = {
+    "Giai đoạn 1 – Chẩn đoán năng lực khi khởi đầu lạnh (người học mới)": "Phase 1 – Cold-start ability diagnosis (new learner)",
+    "Ngân hàng câu hỏi\n+ độ khó Rasch β\n(ước lượng từ dữ\nliệu học sinh trước)": "Item bank\n+ Rasch difficulty β\n(estimated from\nprevious students)",
+    "Phân phối\nhậu nghiệm của θ\n(lưới 81 điểm, tiên\nnghiệm N(0, 1))": "Posterior\ndistribution of θ\n(81-point grid,\nprior N(0, 1))",
+    "Chọn câu hỏi tiếp theo\nI(θ) − λ·D\n+ ràng buộc ZPD\n(chế độ lọc / trọng số)": "Next-item selection\nI(θ) − λ·D\n+ ZPD constraint\n(filter / weighted)",
+    "Quy tắc dừng\nVar(θ) < ngưỡng\nhoặc đạt số câu\ntối đa": "Stopping rule\nVar(θ) < threshold\nor maximum test\nlength reached",
+    "người học trả lời → cập nhật phân phối hậu nghiệm": "learner responds → posterior update",
+    "Giai đoạn 2 – Đề xuất câu hỏi khi có dữ liệu lịch sử": "Phase 2 – History-based question recommendation",
+    "Dữ liệu\nlịch sử\n(người học ×\ncâu hỏi)": "Interaction\nhistory\n(learner × item)",
+    "Mô hình dự đoán\nbất kỳ: P(đúng)\n(Rasch, XGBoost,\nKT, NCF)": "Any predictive\nmodel: P(correct)\n(Rasch, XGBoost,\nKT, NCF)",
+    "Hiệu chuẩn\nxác suất\n(Platt)": "Probability\ncalibration\n(Platt)",
+    "Xếp hạng lại\n(1 − w)·p + w·s(p)\ns: điểm phù hợp\nvùng ZPD / Flow": "Re-ranking\n(1 − w)·p + w·s(p)\ns: ZPD / Flow\nband score",
+    "Đề xuất\ntop-k": "Top-k\nitems",
+    "θ ước lượng + dữ liệu lịch sử tích lũy": "estimated θ + accumulated history",
+    "Đánh giá độc lập\n\n• Mô hình tham chiếu\n  (oracle) Rasch ước lượng\n  trên toàn bộ dữ liệu\n\n"
+    "• Tỉ lệ trả lời đúng\n  thực tế (không phụ\n  thuộc mô hình)\n\n• Cận trên top-k và mức\n  cải thiện chuẩn hóa\n\n"
+    "• RMSE và độ chệch\n  của θ\n\n• Kiểm định ghép cặp\n  theo học sinh (Holm)": "Independent evaluation\n\n• Oracle Rasch model\n  fitted on all responses\n  (evaluation only)\n\n"
+    "• Realized accuracy\n  (model-free)\n\n• Top-k upper bound and\n  normalized gain\n\n"
+    "• RMSE and bias of θ\n\n• Paired tests with the\n  student as unit (Holm)",
+}
+
+
+def tr(text: str) -> str:
+    return EN[text] if LANG == "en" else text
 
 
 def box(x, y, w, h, text, fill=FILL, edge=EDGE, bold=False, dashed=False, size=8):
@@ -36,7 +66,7 @@ def box(x, y, w, h, text, fill=FILL, edge=EDGE, bold=False, dashed=False, size=8
     ax.text(
         x + w / 2,
         y + h / 2,
-        text,
+        tr(text),
         ha="center",
         va="center",
         color=TEXT,
@@ -76,7 +106,7 @@ def lane(y, h, title):
     ax.text(
         1.8,
         y + h - 1.6,
-        title,
+        tr(title),
         ha="left",
         va="top",
         color=TEXT,
@@ -118,7 +148,7 @@ arrow(46, 49.4, 26.75, 47.4, rad=0.25)
 ax.text(
     36.5,
     53.4,
-    "người học trả lời → cập nhật phân phối hậu nghiệm",
+    tr("người học trả lời → cập nhật phân phối hậu nghiệm"),
     ha="center",
     color=MUTED,
     fontsize=7.5,
@@ -146,7 +176,7 @@ arrow(65, 34.6, 58, 20.6, rad=-0.15)
 ax.text(
     57.5,
     29.4,
-    "θ ước lượng + dữ liệu lịch sử tích lũy",
+    tr("θ ước lượng + dữ liệu lịch sử tích lũy"),
     ha="right",
     va="center",
     color=MUTED,

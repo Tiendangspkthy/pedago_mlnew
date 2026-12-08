@@ -86,25 +86,31 @@ def lane(y, h, title):
 
 
 # ---- lane 1: cold-start
-lane(31, 28, "Giai đoạn 1 – Chẩn đoán cold-start (học sinh mới, chưa có lịch sử)")
+lane(31, 28, "Giai đoạn 1 – Chẩn đoán năng lực khi khởi đầu lạnh (người học mới)")
 box(
     2.5,
     35,
     14,
     12,
-    "Ngân hàng\ncâu hỏi + độ khó\nRasch β (hiệu chuẩn\ntrên học sinh cũ)",
+    "Ngân hàng câu hỏi\n+ độ khó Rasch β\n(ước lượng từ dữ\nliệu học sinh trước)",
 )
-box(20, 35, 13.5, 12, "Phân phối\nhậu nghiệm của θ\n(lưới 81 điểm,\nprior N(0, 1))")
+box(
+    20,
+    35,
+    13.5,
+    12,
+    "Phân phối\nhậu nghiệm của θ\n(lưới 81 điểm, tiên\nnghiệm N(0, 1))",
+)
 box(
     37,
     33,
     18,
     16,
-    "Chọn câu tiếp theo\nI(θ) − λ·tương đồng\n+ ràng buộc ZPD\n(filter / weighted)",
+    "Chọn câu hỏi tiếp theo\nI(θ) − λ·D\n+ ràng buộc ZPD\n(chế độ lọc / trọng số)",
     fill=KEY_FILL,
     bold=False,
 )
-box(58.5, 35, 13.5, 12, "Quy tắc dừng\nVar(θ) < ngưỡng\nhoặc đủ số câu")
+box(58.5, 35, 13.5, 12, "Quy tắc dừng\nVar(θ) < ngưỡng\nhoặc đạt số câu\ntối đa")
 arrow(16.9, 41, 19.6, 41)
 arrow(33.9, 41, 36.6, 41)
 arrow(55.4, 41, 58.1, 41)
@@ -112,26 +118,26 @@ arrow(46, 49.4, 26.75, 47.4, rad=0.25)
 ax.text(
     36.5,
     53.4,
-    "học sinh trả lời → cập nhật hậu nghiệm",
+    "người học trả lời → cập nhật phân phối hậu nghiệm",
     ha="center",
     color=MUTED,
     fontsize=7.5,
 )
 
 # ---- lane 2: history-based
-lane(2, 26, "Giai đoạn 2 – Gợi ý khi đã có lịch sử làm bài")
-box(2.5, 6, 14, 12, "Lịch sử\ntương tác\n(học sinh × câu)")
-box(20, 6, 13.5, 12, "Mô hình dự đoán\nbất kỳ: P(đúng)\nRasch, XGBoost,\nKT, NCF")
-box(37, 6, 9, 12, "Hiệu chỉnh\nxác suất\n(Platt)")
+lane(2, 26, "Giai đoạn 2 – Đề xuất câu hỏi khi có dữ liệu lịch sử")
+box(2.5, 6, 14, 12, "Dữ liệu\nlịch sử\n(người học ×\ncâu hỏi)")
+box(20, 6, 13.5, 12, "Mô hình dự đoán\nbất kỳ: P(đúng)\n(Rasch, XGBoost,\nKT, NCF)")
+box(37, 6, 9, 12, "Hiệu chuẩn\nxác suất\n(Platt)")
 box(
     49,
     4,
     13.5,
     16,
-    "Rerank sư phạm\n(1 − w)·p + w·s(p)\ns: điểm vùng\nZPD / Flow",
+    "Xếp hạng lại\n(1 − w)·p + w·s(p)\ns: điểm phù hợp\nvùng ZPD / Flow",
     fill=KEY_FILL,
 )
-box(65.5, 6, 6.5, 12, "Top-k\ngợi ý")
+box(65.5, 6, 6.5, 12, "Đề xuất\ntop-k")
 arrow(16.9, 12, 19.6, 12)
 arrow(33.9, 12, 36.6, 12)
 arrow(46.4, 12, 48.6, 12)
@@ -140,7 +146,7 @@ arrow(65, 34.6, 58, 20.6, rad=-0.15)
 ax.text(
     57.5,
     29.4,
-    "θ ước lượng + lịch sử tích lũy dần",
+    "θ ước lượng + dữ liệu lịch sử tích lũy",
     ha="right",
     va="center",
     color=MUTED,
@@ -153,9 +159,9 @@ box(
     8,
     21,
     44,
-    "Đánh giá độc lập\n\n• Oracle Rasch fit trên\n  toàn bộ câu trả lời\n  (chỉ để đánh giá)\n\n"
-    "• Tỉ lệ làm đúng thực tế\n  (không cần mô hình)\n\n• Mức trần top-k và\n  mức lợi chuẩn hóa\n\n"
-    "• θ RMSE / độ lệch\n\n• Kiểm định ghép cặp\n  theo học sinh (Holm)",
+    "Đánh giá độc lập\n\n• Mô hình tham chiếu\n  (oracle) Rasch ước lượng\n  trên toàn bộ dữ liệu\n\n"
+    "• Tỉ lệ trả lời đúng\n  thực tế (không phụ\n  thuộc mô hình)\n\n• Cận trên top-k và mức\n  cải thiện chuẩn hóa\n\n"
+    "• RMSE và độ chệch\n  của θ\n\n• Kiểm định ghép cặp\n  theo học sinh (Holm)",
     fill=EVAL_FILL,
     edge=EVAL_EDGE,
     dashed=True,

@@ -42,8 +42,9 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `paper/tables.md`, `paper/tables.tex` | 4 bảng chính T2–T5 (Markdown + LaTeX booktabs) |
 | `paper/figures/` | Các hình chính đặt tên theo paper (Hình 2–5, A1), dạng `.pdf` và `.png` |
 | `make_paper.py` | Sinh `paper/tables.*` và `paper/figures/` chỉ từ các CSV trong `results/` |
-| **`paper/draft_vi.pdf`** | **Bản thảo paper tiếng Việt (13 trang)**: mọi bảng sinh từ CSV trong `results/`, số trong văn bản đã đối chiếu |
-| `paper/build_paper.py`, `paper/fig1_framework.py` | Sinh `draft_vi.pdf` (reportlab) và Hình 1 (sơ đồ framework). Thứ tự hình trong bản thảo: 1 framework, 2 reliability, 3 đường RMSE cold-start, 4 trọng số w, 5 vùng ZPD, A1 quy tắc dừng |
+| **`paper/draft_vi.pdf`** | **Bản thảo paper tiếng Việt (16 trang)**, văn phong học thuật, thuật ngữ chuẩn (thuật ngữ tiếng Anh trong ngoặc ở lần đầu). Mọi bảng sinh từ CSV trong `results/` |
+| `paper/build_paper.py` | Sinh `draft_vi.pdf` (reportlab); số bảng/hình gán tự động theo khóa nên tham chiếu chéo không lệch |
+| `paper/fig1_framework.py`, `paper/figures_vi.py` | Sinh Hình 1 (sơ đồ khung phương pháp) và bản tiếng Việt của các hình kết quả `figures/vi_hinh*.png/.pdf` (chạy lại đúng hàm vẽ gốc trên CSV, chỉ dịch nhãn và dùng dấu phẩy thập phân). Thứ tự hình trong bản thảo: 1 khung phương pháp, 2 độ tin cậy, 3 RMSE khởi đầu lạnh, 4 trọng số w, 5 vùng mục tiêu, A1 quy tắc dừng |
 
 Cột trong CSV: `metric, label, mean, std (ddof=1), min, max, n`. `label` là tên mô hình (`rasch`, `xgb`, `knowledge_tracing`, `ncf`) hoặc tên chính sách (`random`, `fixed`, `cat`, `weighted`, `filter`).
 

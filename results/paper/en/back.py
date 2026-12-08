@@ -102,13 +102,22 @@ def declarations(m: Manuscript) -> None:
         ("Funding", "[To be completed by the authors.]"),
         (
             "Competing interests",
-            "[To be confirmed by the authors, e.g. “The authors declare no "
-            "competing interests.”]",
+            "[To be confirmed by the authors, e.g. “The authors have no competing "
+            "interests to declare that are relevant to the content of this article.”]",
         ),
         (
-            "Ethics approval and consent",
-            "[Describe the origin of the response data, the ethical "
-            "approval or exemption, informed consent, and anonymisation.]",
+            "Ethics approval",
+            "[Describe the origin of the response data and the ethical approval or "
+            "exemption, including the approving body and reference number.]",
+        ),
+        (
+            "Consent to participate",
+            "[State how informed consent was obtained from students or their "
+            "guardians, or why it was waived; describe the anonymisation of the data.]",
+        ),
+        (
+            "Consent for publication",
+            "Not applicable: no identifiable individual data are reported.",
         ),
         (
             "Data availability",
@@ -122,10 +131,17 @@ def declarations(m: Manuscript) -> None:
             "generated from the experiment outputs (Appendix B).",
         ),
         (
-            "Author contributions (CRediT)",
-            "[To be completed, e.g. Conceptualization, "
+            "Author contributions",
+            "[To be completed using the CRediT taxonomy, e.g. Conceptualization, "
             "Methodology, Software, Formal analysis, Writing – original draft, Writing – review &amp; "
             "editing.]",
+        ),
+        (
+            "Use of generative AI",
+            "[Springer Nature requires the use of large language models in preparing the "
+            "manuscript to be documented. Describe which tool was used and for which tasks, "
+            "e.g. drafting and language editing, and confirm that the authors checked all "
+            "content and take full responsibility for it.]",
         ),
     ]
     for title, text in items:

@@ -55,16 +55,6 @@ def abstract(m: Manuscript) -> None:
         computerized adaptive testing; probability calibration; offline evaluation""",
         "abstract",
     )
-    m.p("<b>Highlights</b>", "abstract")
-    m.bullets(
-        [
-            "Accuracy-ranked question recommendation is pedagogically worse than random.",
-            "A model-agnostic ZPD/Flow re-ranking layer closes 50–74% of the gap to the bound.",
-            "Re-ranking requires calibrated probabilities; isotonic ties degrade the ranking.",
-            "ZPD-constrained cold-start selection hits the target difficulty at CAT precision.",
-            "Self-referential evaluation can reverse conclusions about predictive models.",
-        ]
-    )
 
 
 def introduction(m: Manuscript) -> None:

@@ -42,7 +42,7 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `paper/tables.md`, `paper/tables.tex` | 4 bảng chính T2–T5 (Markdown + LaTeX booktabs) |
 | `paper/figures/` | Các hình chính đặt tên theo paper (Hình 2–5, A1), dạng `.pdf` và `.png` |
 | `make_paper.py` | Sinh `paper/tables.*` và `paper/figures/` chỉ từ các CSV trong `results/` |
-| **`paper/manuscript_en.pdf`** | **Bản thảo tiếng Anh để nộp tạp chí Q3 (Web of Science)**: trang tiêu đề, tóm tắt ≤ 250 từ, từ khóa, highlights, 4 câu hỏi nghiên cứu (RQ1–RQ4), IMRaD, Declarations, tài liệu tham khảo APA 7. Các chỗ `[...]` (tác giả, đơn vị, nguồn dữ liệu, đạo đức nghiên cứu, tài trợ, CRediT) cần nhóm tác giả điền |
+| **`paper/manuscript_en.pdf`** | **Bản thảo tiếng Anh để nộp tạp chí Q3 (Web of Science)**: trang tiêu đề, theo quy định Springer Nature cho tạp chí *Education and Information Technologies* (tóm tắt 150–250 từ, 4–6 từ khóa, mục Declarations), 4 câu hỏi nghiên cứu (RQ1–RQ4), IMRaD, Declarations, tài liệu tham khảo APA 7. Các chỗ `[...]` (tác giả, đơn vị, nguồn dữ liệu, đạo đức nghiên cứu, tài trợ, CRediT) cần nhóm tác giả điền |
 | `paper/en/` | Sinh `manuscript_en.pdf`: `PYTHONPATH=results/paper uv run --no-project --with reportlab --with pandas python -m en.build results results/paper/manuscript_en.pdf`. Mọi bảng đọc từ CSV; Hình 1 tiếng Anh: `fig1_framework.py <out.png> en` |
 | **`paper/draft_vi.pdf`** | **Bản thảo paper tiếng Việt (16 trang)**, văn phong học thuật, thuật ngữ chuẩn (thuật ngữ tiếng Anh trong ngoặc ở lần đầu). Mọi bảng sinh từ CSV trong `results/` |
 | `paper/build_paper.py` | Sinh `draft_vi.pdf` (reportlab); số bảng/hình gán tự động theo khóa nên tham chiếu chéo không lệch |

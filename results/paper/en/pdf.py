@@ -29,11 +29,21 @@ from .common import WIDTH_CM, Manuscript, Op
 MPL_FONTS = Path(
     "/srv/pedago_ml/.venv/lib/python3.11/site-packages/matplotlib/mpl-data/fonts/ttf"
 )
-FONTS = {  # STIX: a Times-compatible face with full Greek and math symbols
-    "Serif": "STIXGeneral.ttf",
-    "Serif-Bold": "STIXGeneralBol.ttf",
-    "Serif-Italic": "STIXGeneralItalic.ttf",
-    "Serif-BoldItalic": "STIXGeneralBolIta.ttf",
+FONTSETS = {
+    # STIX: a Times-compatible face with full Greek and math symbols (English)
+    "stix": {
+        "Serif": "STIXGeneral.ttf",
+        "Serif-Bold": "STIXGeneralBol.ttf",
+        "Serif-Italic": "STIXGeneralItalic.ttf",
+        "Serif-BoldItalic": "STIXGeneralBolIta.ttf",
+    },
+    # DejaVu Serif: STIX lacks Vietnamese letters such as ạ, ế, ồ
+    "dejavu": {
+        "Serif": "DejaVuSerif.ttf",
+        "Serif-Bold": "DejaVuSerif-Bold.ttf",
+        "Serif-Italic": "DejaVuSerif-Italic.ttf",
+        "Serif-BoldItalic": "DejaVuSerif-BoldItalic.ttf",
+    },
 }
 COMBINING = re.compile("(.[\u0302\u0303\u0304])")  # STIX lacks these combining marks
 TEXT = colors.black
@@ -45,8 +55,8 @@ def accent(text: str) -> str:
     return COMBINING.sub(r'<font name="Accent-Italic" size="-0.8">\1</font>', text)
 
 
-def register_fonts() -> None:
-    for name, file in FONTS.items():
+def register_fonts(fontset: str) -> None:
+    for name, file in FONTSETS[fontset].items():
         pdfmetrics.registerFont(TTFont(name, str(MPL_FONTS / file)))
     pdfmetrics.registerFont(
         TTFont("Accent-Italic", str(MPL_FONTS / "DejaVuSerif-Italic.ttf"))
@@ -135,9 +145,13 @@ def styles() -> dict[str, ParagraphStyle]:
 
 
 class PdfRenderer:
-    def __init__(self) -> None:
-        register_fonts()
+    def __init__(self, fontset: str = "stix") -> None:
+        register_fonts(fontset)
         self.s = styles()
+        if fontset == "dejavu":  # DejaVu is wider than STIX: smaller text and cells
+            for name, st in self.s.items():
+                f = 0.82 if name.startswith("cell") else 0.92
+                st.fontSize, st.leading = st.fontSize * f, st.leading * f
         self.story: list = []
 
     def para(self, text: str, style: str = "body", **kw) -> None:
@@ -160,9 +174,11 @@ class PdfRenderer:
         self.story.append(Spacer(1, 10))
 
     def abstract(self, a: Op) -> None:
-        self.para(f"<b>Abstract</b>&nbsp;&nbsp;{a.args['text']}", "abstract")
+        self.para(
+            f"<b>{self.labels['abstract']}</b>&nbsp;&nbsp;{a.args['text']}", "abstract"
+        )
         kws = ", ".join(a.args["keywords"])
-        self.para(f"<b>Keywords</b>&nbsp;&nbsp;{kws}", "abstract")
+        self.para(f"<b>{self.labels['keywords']}</b>&nbsp;&nbsp;{kws}", "abstract")
         self.story.append(Spacer(1, 8))
 
     def h(self, a: Op) -> None:
@@ -231,6 +247,7 @@ class PdfRenderer:
 
     def render(self, m: Manuscript, out: Path, title: str, author: str) -> None:
         m.check()
+        self.labels = m.labels
         for op in m.ops:
             k = op.kind
             if k == "p":

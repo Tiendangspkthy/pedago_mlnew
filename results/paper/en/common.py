@@ -14,8 +14,32 @@ WIDTH_CM = 16.6  # text width used for table column widths and figure sizes
 
 
 # ------------------------------------------------------------ number format
+# "en": 0.655, p < .001, [a, b]; "vi" (TCVN): 0,655, p < 0,001, [a; b]
+LOCALE = {"lang": "en"}
+LABELS = {
+    "en": {
+        "table": "Table",
+        "fig": "Fig.",
+        "abstract": "Abstract",
+        "keywords": "Keywords",
+    },
+    "vi": {
+        "table": "Bảng",
+        "fig": "Hình",
+        "abstract": "Tóm tắt",
+        "keywords": "Từ khóa",
+    },
+}
+
+
+def set_locale(lang: str) -> None:
+    assert lang in LABELS, lang
+    LOCALE["lang"] = lang
+
+
 def num(x: float, d: int = 3) -> str:
-    return f"{x:.{d}f}".replace("-", "−")
+    s = f"{x:.{d}f}".replace("-", "−")
+    return s.replace(".", ",") if LOCALE["lang"] == "vi" else s
 
 
 def pm(m: float, s: float, d: int = 3) -> str:
@@ -27,11 +51,14 @@ def sgn(x: float, d: int = 3) -> str:
 
 
 def pval(p: float) -> str:
+    if LOCALE["lang"] == "vi":
+        return "&lt; 0,001" if p < 0.001 else num(p, 3)
     return "&lt; .001" if p < 0.001 else num(p, 3).lstrip("0")
 
 
 def ci(r: pd.Series) -> str:
-    return f"[{num(r['ci_low'])}, {num(r['ci_high'])}]"
+    sep = "; " if LOCALE["lang"] == "vi" else ", "
+    return f"[{num(r['ci_low'])}{sep}{num(r['ci_high'])}]"
 
 
 def mpm(x: pd.Series) -> str:
@@ -52,15 +79,16 @@ class Manuscript:
         self.ops: list[Op] = []
         self.tables, self.figures = tables, figures
         self.count = {"table": 0, "fig": 0}
+        self.labels = LABELS[LOCALE["lang"]]
 
     def _add(self, kind: str, **args: Any) -> None:
         self.ops.append(Op(kind, args))
 
     def tn(self, key: str) -> str:
-        return f"Table {self.tables.index(key) + 1}"
+        return f"{self.labels['table']} {self.tables.index(key) + 1}"
 
     def fn(self, key: str) -> str:
-        return f"Fig. {self.figures.index(key) + 1}"
+        return f"{self.labels['fig']} {self.figures.index(key) + 1}"
 
     def front(
         self, title: str, short_title: str, authors: list[dict], affils: list[str]

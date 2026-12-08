@@ -11,7 +11,7 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `full_data.csv` (3.850 học sinh × 30 câu) | sha256 `4dea7160255500682cd10d7f678c278fe2e97420cd930b2c6476f810aa9c5dcc` |
 | `item_specification.csv` | sha256 `965c7041c45891b86d04cd1f23eb18b63baa0733bc2b6070db0cf77f663eb0df` |
 | Seed | 12, 13, 14, 15, 16 (`--seed`; 12 là mặc định cũ) |
-| Ngày chạy | Bước 4: 2026-12-07. Bước 5: 2026-12-07 22:39 → 2026-12-08 00:12 (92 phút). Bước 7, bước 6, chia 70/20/10: 2026-12-08 00:12 → 02:36. Server `/srv/pedago_ml`, GPU RTX 2080 Ti (chỉ NCF dùng GPU) |
+| Ngày chạy | Bước 4: 2026-12-07. Bước 5: 2026-12-07 22:39 → 2026-12-08 00:12 (92 phút). Bước 7, bước 6, chia 70/20/10: 2026-12-08 00:12 → 02:36. Bước 8: 06:58 → 07:51. Server `/srv/pedago_ml`, GPU RTX 2080 Ti (chỉ NCF dùng GPU) |
 
 ## File
 
@@ -34,6 +34,10 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `split/tables.md`, `ceiling_split.csv`, `runs_split.csv` | **Độ nhạy theo cách chia** + mức trần oracle + mức lợi chuẩn hóa (S1–S6) |
 | `reproduce_followups.sh` | Chạy lại bước 6, bước 7 và phần chia 70/20/10 (khoảng 2,5 giờ, cần kết quả bước 5) |
 | `make_step6.py`, `make_step7.py`, `make_split.py` | Sinh các bảng và hình tương ứng |
+| `step8/tables.md`, `band_step8.png` | **Bước 8**: độ nhạy theo vùng ZPD, history + cold-start (T9a–T9f) |
+| `reproduce_step8.sh`, `make_step8.py` | Chạy lại bước 8 (khoảng 53 phút; gồm cả w ∈ {0,25; 0,30; 0,35} của bước 6) và sinh bảng |
+| `stats/tables.md`, `stats/stats.csv` | **Kiểm định thống kê** có ghép cặp, đơn vị là học sinh (66 phép so sánh, hiệu chỉnh Holm) |
+| `make_stats.py` | Sinh `stats/*` từ output của bước 5 và bước 4 (khoảng 4 phút) |
 
 Cột trong CSV: `metric, label, mean, std (ddof=1), min, max, n`. `label` là tên mô hình (`rasch`, `xgb`, `knowledge_tracing`, `ncf`) hoặc tên chính sách (`random`, `fixed`, `cat`, `weighted`, `filter`).
 
@@ -97,13 +101,13 @@ Bộ hiệu chỉnh được fit trên dự đoán của tập validation và **
 
 ## Bước 6: quét trọng số ZPD/Flow (w)
 
-**Thiết lập.** Điểm rerank = (1 − w)·P + w·điểm vùng, với w ∈ {0; 0,2; 0,4; 0,6; 0,8; 1}. Trong YAML, trọng số mặc định là ZPD 0,6 và Flow 0,5. Chia 50/20/30, dùng lại tham số đã tune ở bước 5 (không tune lại), chưa hiệu chỉnh và có Platt; 240 lần chạy.
+**Thiết lập.** Điểm rerank = (1 − w)·P + w·điểm vùng, với w ∈ {0; 0,2; 0,25; 0,30; 0,35; 0,4; 0,6; 0,8; 1} (ba giá trị 0,25–0,35 được chạy thêm ở bước 8). Trong YAML, trọng số mặc định là ZPD 0,6 và Flow 0,5. Chia 50/20/30, dùng lại tham số đã tune ở bước 5 (không tune lại), chưa hiệu chỉnh và có Platt; 360 lần chạy.
 
 **Kiểm tra.** Tại w = 0, ZPD rerank cho đúng kết quả của xếp hạng chỉ theo ML. Tại w = 0,6, kết quả trùng khớp với bước 5 (ví dụ Rasch 0,481, KT 0,288 và 0,375).
 
 **Kết luận.**
 
-9. **Có ngưỡng chuyển pha giữa w = 0,2 và 0,4.** Tại w = 0,2, kết quả giống hệt chỉ theo ML. Lý do: một câu dễ (p ≈ 0,95) vẫn thắng một câu đúng tâm vùng (p ≈ 0,65, điểm vùng 1) khi 0,3·(1 − w) > w, tức w < khoảng 0,23.
+9. **Có ngưỡng chuyển pha sắc nét giữa w = 0,25 và 0,30.** Tại w = 0,25, kết quả vẫn giống hệt chỉ theo ML; tại w = 0,30, tỉ lệ trong vùng nhảy lên 0,35 (Rasch). Lý do: điểm vùng của câu dễ không bằng 0 (giảm tuyến tính trong khoảng `outside_tolerance`), nên câu dễ (p ≈ 0,95) vẫn thắng câu đúng tâm vùng cho đến khi w đủ lớn. **Hệ quả cho framework:** cần w ≥ 0,3, nếu không ZPD không có tác dụng.
 10. **ZPD: w càng lớn càng tốt, không có điểm đánh đổi trong đánh giá offline.** Rasch: tỉ lệ trong vùng 0,423 (w = 0,4) → 0,505 (w = 1); tỉ lệ làm đúng 0,736 → 0,646 (mục tiêu 0,65). Chỉ số dự đoán không phụ thuộc w. Trọng số mặc định 0,6 đã gần vùng bão hòa.
 11. **Flow đạt đỉnh ở w ≈ 0,6–0,8** (Rasch 0,503 và 0,499). Tỉ lệ làm đúng chạm mục tiêu 0,60 của Flow ở w ≈ 0,8.
 12. **Hiệu chỉnh xác suất chỉ tạo khác biệt cho KT** (ở mọi w ≥ 0,4) và cho XGBoost (nhẹ). Rasch và NCF gần như không đổi.
@@ -129,6 +133,47 @@ Bộ hiệu chỉnh được fit trên dự đoán của tập validation và **
 18. **Mức lợi chuẩn hóa cho cùng thứ tự ở cả hai cách chia (S5):** Rasch (0,74 / 0,92) > NCF ≈ XGBoost + Platt > KT + Platt (0,50 / 0,64). Ở 50/20/30, **xếp hạng chỉ theo ML có mức lợi âm** (−0,19 đến −0,22), tức tệ hơn chọn ngẫu nhiên (S6). Ngoại lệ: ở 70/20/10, KT chưa hiệu chỉnh (0,70 ± 0,14) nhỉnh hơn KT + Platt (0,64 ± 0,02), nhưng phương sai lớn và chỉ có 4 câu ứng viên.
 19. **Khuyến nghị:** dùng 50/20/30 cho kết quả chính, 70/20/10 làm phân tích độ nhạy, và báo cáo kèm mức trần cùng mức lợi chuẩn hóa.
 
+## Bước 8: độ nhạy theo vùng ZPD
+
+**Thiết lập.** Năm vùng [dưới, trên] với mục tiêu p\*:
+
+| Vùng | Khoảng | p\* |
+|---|---|---|
+| khó | [0,45; 0,65] | 0,55 |
+| hẹp | [0,60; 0,70] | 0,65 |
+| mặc định | [0,55; 0,75] | 0,65 |
+| rộng | [0,50; 0,80] | 0,65 |
+| dễ | [0,65; 0,85] | 0,75 |
+
+Vùng được dùng cho cả việc chọn câu lẫn việc chấm điểm. Câu hỏi được kiểm tra: giáo viên đặt vùng nào thì framework có bám được vùng đó không? History dùng w = 0,6, tham số bước 5, chưa hiệu chỉnh và Platt (160 lần chạy mới). Cold-start dùng filter, weighted, CAT, random, tối đa 10 câu (80 lần chạy mới). Vùng mặc định lấy từ bước 5 (history) và bước 4 (cold-start). Mỗi vùng có mức trần riêng.
+
+**Kết luận.**
+
+20. **Mức lợi chuẩn hóa ổn định theo vùng (T9b).** Rasch 0,72–0,79, NCF 0,60–0,73, XGBoost + Platt 0,60–0,67, KT + Platt 0,49–0,58 với cả 5 vùng. Thứ tự các mô hình không đổi. Kết quả không phụ thuộc vào việc chọn vùng.
+21. **History: tỉ lệ làm đúng đi theo mục tiêu nhưng lệch lên khoảng +0,03–0,05 khi w = 0,6 (T9c).** Vùng khó: 0,58–0,61 (mục tiêu 0,55); vùng dễ: 0,80 (mục tiêu 0,75). Độ rộng vùng (hẹp, mặc định, rộng) gần như không ảnh hưởng, vì điểm vùng tập trung quanh p\*. Độ lệch đến từ thành phần (1 − w)·P, vốn kéo về phía câu dễ. Ở bước 6, w = 1 loại bỏ được độ lệch này.
+22. **Cold-start: ZPD weighted bám mục tiêu gần như chính xác (T9e).** Tỉ lệ làm đúng 0,542 / 0,655 / 0,655 / 0,655 / 0,757 so với mục tiêu 0,55 / 0,65 / 0,65 / 0,65 / 0,75. Filter thấp hơn mục tiêu (câu hơi khó). CAT luôn ở 0,49 vì nhắm p ≈ 0,5 bất kể vùng, nên với vùng dễ CAT chỉ có 0,207 câu trong vùng, ngang ngẫu nhiên.
+23. **Đánh đổi thật giữa mục tiêu sư phạm và độ chính xác đo lường xuất hiện khi p\* xa 0,5 (T9f).** Với vùng dễ (p\* = 0,75), RMSE của θ là 0,389–0,406, kém CAT (0,360). Lý do: câu dễ mang ít thông tin Fisher hơn. Với vùng khó (p\* = 0,55), ZPD weighted còn tốt hơn CAT (0,334). Đây là điểm nên đưa vào phần Discussion.
+
+## Kiểm định thống kê
+
+**Phương pháp** (`stats/tables.md`):
+- Đơn vị là học sinh. Ước lượng = trung bình qua seed của hiệu A − B, bằng đúng hiệu của các giá trị trung bình đã báo cáo.
+- Khoảng tin cậy 95% bằng cluster bootstrap theo học sinh, 2000 lần. History dùng chung một mẫu học sinh cho cả 5 seed; cold-start lấy mẫu riêng từng seed, vì học sinh đánh giá khác nhau giữa các seed.
+- p-value bằng Wilcoxon signed-rank trên hiệu trung bình của từng học sinh. AUC và θ RMSE dùng p từ bootstrap, có mức sàn 1/B.
+- Hiệu chỉnh Holm cho toàn bộ 66 phép so sánh.
+
+**Kết luận.**
+
+24. **Mọi hiệu ứng rerank đều có ý nghĩa thống kê** (H1, p_Holm < 0,001 cho cả 32 phép so sánh). Ví dụ Rasch: ZPD so với ML-only +0,434 [0,428; 0,441]; ZPD so với ngẫu nhiên +0,334.
+25. **Hiệu chỉnh Platt (H2):** KT +0,088 [0,083; 0,092] và XGBoost +0,026 có ý nghĩa. Rasch không đổi (p = 0,44). NCF giảm nhẹ −0,012 nhưng có ý nghĩa, nên không khuyến nghị Platt cho mô hình vốn đã hiệu chỉnh tốt.
+26. **So sánh mô hình (H3, H4):**
+    - AUC: mọi cặp đều khác nhau có ý nghĩa (p_Holm ≈ 0,011), nhưng độ lớn chỉ 0,006–0,020.
+    - Tỉ lệ trong vùng: Rasch tốt hơn các mô hình khác +0,049 đến +0,105. XGBoost và NCF gần như ngang nhau (−0,008, p_Holm = 0,042).
+27. **Cold-start (C1):**
+    - ZPD filter có θ chính xác hơn CAT (−0,027 [−0,037; −0,017], p_Holm = 0,007). ZPD weighted **không khác CAT có ý nghĩa** về RMSE (−0,011, p_Holm = 0,12).
+    - Cả hai biến thể ZPD đều có nhiều câu trong vùng hơn CAT (+0,075 và +0,085) và tỉ lệ làm đúng cao hơn (+0,12 và +0,17).
+    - Vậy weighted tăng lợi ích sư phạm mà không làm giảm độ chính xác đo lường so với CAT.
+
 ## Lưu ý khi viết paper
 
 - **Ngân sách tune ở bước 4 chưa đều** (xem bảng Thiết lập). Bước 5 đã tune đều (40 lượt, LogLoss cho cả 4 mô hình); khi so sánh mô hình trong paper, hãy dùng số của bước 5.
@@ -151,4 +196,8 @@ bash results/reproduce_step5.sh outputs/$USER/step5
 
 # bước 6, bước 7, chia 70/20/10 (cần bước 5); bảng và hình ghi vào outputs/$USER/step{6,7}_results, split_results
 bash results/reproduce_followups.sh outputs/$USER outputs/$USER/step5
+
+# bước 8 (cần bước 5 và cold-start của bước 4), rồi kiểm định thống kê
+bash results/reproduce_step8.sh outputs/$USER outputs/$USER/step5
+python results/make_stats.py outputs/$USER/step5 outputs/$USER/step4/cold_start outputs/$USER/stats_results
 ```

@@ -8,6 +8,7 @@ STIX stands in for Times and DejaVu Sans for Helvetica (the fonts available here
 """
 
 import re
+from itertools import groupby
 from pathlib import Path
 
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
@@ -39,9 +40,18 @@ NUMBERED = re.compile(r"^((?:\d+|[A-Z])(?:\.\d+)*)\s+(.*)$")
 
 
 def small_caps(text: str, size: float) -> str:
-    """Typeset text in small capitals: lower-case letters become smaller upper case."""
+    """Typeset text in small capitals: lower-case letters (Vietnamese included) become
+    smaller upper case; markup tags and entities are left alone."""
     small = f'<font size="{size * 0.78:.1f}">'
-    return re.sub(r"[a-zß-ÿ]+", lambda m: small + m.group(0).upper() + "</font>", text)
+    out = []
+    for tok in re.split(r"(<[^>]+>|&\w+;)", text):
+        if tok.startswith(("<", "&")):
+            out.append(tok)
+            continue
+        for low, run in groupby(tok, key=str.islower):
+            run_s = "".join(run)
+            out.append(small + run_s.upper() + "</font>" if low else run_s)
+    return "".join(out)
 
 
 def scripts(text: str, size: float) -> str:
@@ -166,10 +176,14 @@ def _map_strings(x):
 
 
 class JedmPdfRenderer(PdfRenderer):
-    def __init__(self) -> None:
-        super().__init__(fontset="stix")
+    def __init__(self, fontset: str = "stix") -> None:
+        super().__init__(fontset=fontset)
         register_sans()
         self.s = jedm_styles()
+        if fontset == "dejavu":  # DejaVu (Vietnamese) is wider than STIX
+            for name, st in self.s.items():
+                f = 0.85 if name.startswith("cell") else 0.92
+                st.fontSize *= f  # leading kept: room for stacked diacritics
         self.indent = False  # no first-line indent right after a heading or float
 
     def para(self, text: str, style: str = "body", **kw) -> None:
@@ -216,7 +230,7 @@ class JedmPdfRenderer(PdfRenderer):
         self.story.append(Spacer(1, 6))
         self.para(a.args["text"], "abstract")
         kws = ", ".join(a.args["keywords"])
-        self.para(f"<b>Keywords:</b> {kws}", "abstract")
+        self.para(f"<b>{self.labels['keywords']}:</b> {kws}", "abstract")
         self.story.append(HRFlowable(width="100%", thickness=0.7, color=TEXT))
         self.story.append(Spacer(1, 4))
 

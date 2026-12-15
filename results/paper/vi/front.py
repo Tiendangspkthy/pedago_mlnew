@@ -374,6 +374,14 @@ def _framework_methods(m: Manuscript) -> None:
 
 
 def design(m: Manuscript) -> None:
+    data(m)
+    setup(m)
+    baselines(m)
+    metrics(m)
+    statistics(m)
+
+
+def data(m: Manuscript) -> None:
     m.h("4 Thiết kế thực nghiệm")
     m.h("4.1 Dữ liệu", 2)
     m.p(
@@ -400,6 +408,9 @@ def design(m: Manuscript) -> None:
         14/5/9, nên mỗi học sinh vẫn có 9 câu hỏi ứng viên như ở bộ dữ liệu chính (Phụ lục
         B).""",
     )
+
+
+def setup(m: Manuscript) -> None:
     m.h("4.2 Thiết lập thực nghiệm", 2)
     m.table(
         "setup",
@@ -416,8 +427,9 @@ def design(m: Manuscript) -> None:
                 "Mô hình dự đoán",
                 """Rasch 1PL (ước lượng đồng thời <i>θ</i> và <i>β</i> theo cực đại hậu nghiệm –
                 MAP); XGBoost (đặc trưng: tỉ lệ trả lời đúng đã làm trơn của học sinh và câu hỏi,
-                chủ đề, cấp độ, nhãn phân loại); Mastery-LR (mức thành thạo theo nhãn phân loại, làm trơn
-                Beta, kết hợp trong hồi quy logistic); NCF (vectơ nhúng 16 chiều cho học sinh và
+                chủ đề, cấp độ, nhãn phân loại); Mastery-LR, hồi quy logistic dựa trên mức thành
+                thạo, lấy cảm hứng từ truy vết tri thức (mức thành thạo theo nhãn phân loại, làm
+                trơn Beta, kết hợp với độ khó câu hỏi); NCF (vectơ nhúng 16 chiều cho học sinh và
                 câu hỏi, mạng perceptron nhiều tầng với các tầng ẩn 64 và 32 nơ-ron); Elo (Pelánek,
                 2016; năng lực và độ khó được cập nhật sau mỗi câu trả lời huấn luyện với bước
                 <i>K</i>(<i>n</i>) = <i>a</i>/(1 + <i>bn</i>), các câu trả lời được xử lý theo một
@@ -457,18 +469,11 @@ def design(m: Manuscript) -> None:
             ],
         ],
         [3.8, 12.8],
+        left_cols=2,
     )
-    m.p(
-        """Mastery-LR (hồi quy logistic dựa trên mức thành thạo – mastery-based logistic
-        regression) là một mô hình đơn giản có chủ đích, lấy cảm
-        hứng từ truy vết tri thức: mức thành thạo theo từng nhãn phân loại được ước lượng từ các
-        câu trả lời trong tập huấn luyện và được kết hợp với độ khó câu hỏi trong một mô hình
-        hồi quy logistic.""",
-    )
-    _baselines_metrics(m)
 
 
-def _baselines_metrics(m: Manuscript) -> None:
+def baselines(m: Manuscript) -> None:
     m.h("4.3 Phương pháp đối chứng", 2)
     m.p(
         """Ở mỗi giai đoạn, khung phương pháp được so sánh với các chiến lược đã dùng trong
@@ -498,6 +503,9 @@ def _baselines_metrics(m: Manuscript) -> None:
             đạt được trên tập câu hỏi ứng viên, xác định theo mô hình tham chiếu.""",
         ]
     )
+
+
+def metrics(m: Manuscript) -> None:
     m.h("4.4 Chỉ số đánh giá", 2)
     m.p(
         """<b>Dự đoán và hiệu chuẩn.</b> AUC, log loss, điểm Brier và ECE với 10 khoảng chia đều:
@@ -543,6 +551,9 @@ def _baselines_metrics(m: Manuscript) -> None:
         cùng phân phối tiên nghiệm và tham số câu hỏi; độ dài trung bình của bài kiểm tra; tỉ lệ
         thuộc vùng và tỉ lệ trả lời đúng thực tế của các câu hỏi đã dùng.""",
     )
+
+
+def statistics(m: Manuscript) -> None:
     m.h("4.5 Phân tích thống kê", 2)
     m.p(
         """Đơn vị phân tích là học sinh. Với mỗi cặp phương pháp A và B, đại lượng cần ước lượng

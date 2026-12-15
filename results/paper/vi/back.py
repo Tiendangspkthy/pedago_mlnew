@@ -62,21 +62,19 @@ def discussion(m: Manuscript) -> None:
     )
     m.h("6.3 Đánh giá tự tham chiếu", 2)
     m.p(
-        """Chỉ số tự tham chiếu không chỉ phóng đại kết quả mà còn có thể đảo ngược kết luận.
-        Một mô hình hiệu chuẩn kém (Mastery-LR) dồn xác suất dự đoán vào vùng mục tiêu, nên trông như mô
-        hình phù hợp với ZPD nhất, trong khi thực tế lại kém phù hợp nhất. Chúng tôi khuyến nghị
-        các nghiên cứu về gợi ý có ràng buộc sư phạm báo cáo ít nhất một chỉ số không phụ thuộc
-        mô hình, chẳng hạn tỉ lệ trả lời đúng thực tế, cùng với một mô hình tham chiếu độc
-        lập.""",
+        """Chỉ số tự tham chiếu không chỉ phóng đại mà còn có thể đảo ngược kết luận: một mô
+        hình hiệu chuẩn kém dồn dự đoán vào vùng mục tiêu nên trông như phù hợp nhất (Mục 5.5).
+        Các nghiên cứu về gợi ý có ràng buộc sư phạm nên báo cáo ít nhất một chỉ số không phụ
+        thuộc mô hình, chẳng hạn tỉ lệ trả lời đúng thực tế, cùng với một mô hình tham chiếu
+        độc lập.""",
     )
     m.h("6.4 Mức độ phù hợp sư phạm và độ chính xác đo lường", 2)
     m.p(
-        """Khi xác suất mục tiêu nằm trong khoảng 0,55–0,65, ràng buộc ZPD chỉ làm giảm ít độ
-        chính xác ước lượng năng lực: trên dữ liệu thật, khác biệt so với CAT không có ý nghĩa
-        thống kê; trong mô phỏng với năng lực thật đã biết, mức giảm khoảng 2–3% RMSE, nhỏ hơn
-        nhiều so với lợi thế của mọi chiến lược thích ứng so với bộ câu hỏi cố định. Với mục tiêu cao hơn (câu hỏi dễ hơn), sự đánh đổi trở nên rõ
-        rệt. Vì vậy, xác suất mục tiêu là một tham số thiết kế cần được lựa chọn theo mục đích
-        của từng giai đoạn: chẩn đoán hay luyện tập.""",
+        """Với xác suất mục tiêu trong khoảng 0,55–0,65, ràng buộc ZPD làm tăng RMSE khoảng
+        2–3% (không có ý nghĩa thống kê trên dữ liệu thật), nhỏ hơn nhiều so với lợi thế của mọi
+        chiến lược thích ứng so với bộ câu hỏi cố định; với mục tiêu cao hơn, chi phí này tăng
+        lên. Vì vậy, xác suất mục tiêu cần được chọn theo mục đích của từng giai đoạn: chẩn
+        đoán hay luyện tập.""",
     )
     m.h("6.5 Hạn chế và hướng nghiên cứu tiếp theo", 2)
     m.bullets(
@@ -102,19 +100,14 @@ def discussion(m: Manuscript) -> None:
         ]
     )
     m.p(
-        """Các hướng nghiên cứu tiếp theo gồm kiểm chứng trên ngân hàng câu hỏi và bộ dữ liệu
-        lớn hơn, có trình tự thời gian; so sánh với các cách tiếp cận ra quyết định tuần tự như
-        bài toán máy đánh bạc nhiều tay và học tăng cường; và thực nghiệm trực tuyến đo lường
-        kết quả học tập. Một hướng khác là xử lý theo cách tiếp cận Bayes đầy đủ cho cả hai giai
-        đoạn. Hiện nay tham số câu hỏi là ước lượng điểm; nếu coi tham số câu hỏi và năng lực
-        học sinh đều là phân phối hậu nghiệm (Fox, 2010), có thể chọn câu hỏi theo xác suất hậu
-        nghiệm để xác suất trả lời đúng nằm trong vùng mục tiêu, thay vì theo một giá trị dự
-        đoán điểm. Biểu diễn học sinh và câu hỏi trong cùng một không gian ẩn, như IRT đa chiều
-        (Reckase, 2009) hoặc IRT biến phân với bộ mã hóa nơ-ron (Wu và cs., 2020), sẽ thay thế
-        chiều năng lực duy nhất và có thể hợp nhất hai giai đoạn khởi đầu lạnh và có dữ liệu
-        lịch sử trong một mô hình; việc mô hình như vậy có cải thiện mức độ phù hợp sư phạm hay
-        không cần được chứng minh cả về mặt hình thức lẫn thực nghiệm bằng quy trình đánh giá đề
-        xuất trong bài.""",
+        """Các hướng nghiên cứu tiếp theo gồm kiểm chứng trên ngân hàng câu hỏi lớn hơn, có
+        trình tự thời gian; so sánh với các cách tiếp cận máy đánh bạc nhiều tay (bandit) và học
+        tăng cường; và thực nghiệm trực tuyến đo lường kết quả học tập. Một hướng khác là xử lý
+        Bayes đầy đủ cho cả hai giai đoạn: coi tham số câu hỏi và năng lực là phân phối hậu
+        nghiệm (Fox, 2010) cho phép chọn câu hỏi theo xác suất hậu nghiệm để xác suất trả lời
+        đúng nằm trong vùng mục tiêu, và một không gian ẩn chung, như IRT đa chiều (Reckase,
+        2009) hoặc IRT biến phân (Wu và cs., 2020), có thể hợp nhất hai giai đoạn trong một mô
+        hình, được đánh giá bằng quy trình đề xuất trong bài.""",
     )
 
 

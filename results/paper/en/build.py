@@ -17,7 +17,7 @@ fig1_framework.py with "en").
 import sys
 from pathlib import Path
 
-from . import back, front, results, robust
+from . import back, front, results, robust, second
 from .common import Manuscript, Results
 from .pdf import PdfRenderer
 from .tex import TexRenderer
@@ -32,6 +32,8 @@ TABLES = [
     "selfref",
     "stats",
     "sim",
+    "ecpe",
+    "elo",
 ]
 APP_TABLES = {"seeds": "B1", "seedvar": "B2"}
 FIGURES = ["framework", "reliability", "curve", "weight", "band"]
@@ -55,6 +57,8 @@ def main() -> None:
     results.self_reference(m, d)
     results.tests(m, d)
     robust.robustness(m, d)
+    second.ecpe_replication(m, d)
+    second.elo_comparison(m, d)
     back.discussion(m)
     back.conclusion(m)
     back.declarations(m)

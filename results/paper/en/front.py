@@ -43,26 +43,25 @@ def title_page(m: Manuscript) -> None:
 def abstract(m: Manuscript) -> None:
     m.abstract(
         """Adaptive practice systems typically select the next question by ranking items on the
-        probability of a correct response predicted by a machine-learning model. We show that, when
-        evaluated against an independent reference model, this accuracy-oriented ranking
-        favours items that are too easy: 92–94% of the recommended items lie above
-        the upper bound of the Zone of Proximal Development (ZPD), and pedagogical fit is lower than
-        that of random selection. We propose a model-agnostic, two-phase framework for
-        pedagogically constrained question selection. In the cold-start phase, a new learner's
-        ability is diagnosed with a Rasch model and a Bayesian grid posterior, and items are
-        selected by Fisher information under a ZPD constraint. In the history-based phase, a
-        ZPD/Flow re-ranking layer is applied to the calibrated predictions of any model. It is
-        accompanied by an independent evaluation protocol comprising an oracle
-        reference model, model-free realized accuracy, a top-k upper bound, normalized gain, and
-        student-level paired tests. On responses of 3,850 students to 30 mathematics items, with
-        four predictors (Rasch, XGBoost, mastery-based logistic
-        regression, and neural collaborative filtering), re-ranking raised the in-band rate from
-        0.05–0.06 to 0.38–0.48, closing 50–74% of the gap between random selection and the upper
-        bound (p &lt; .001), provided that probabilities were calibrated. In the cold-start phase,
-        ZPD-weighted selection brought realized accuracy to 0.655 (target 0.65) at a small
-        cost in ability-estimation precision relative to computerized adaptive testing (about
-        2–3% in a simulation with known ability). Self-referential evaluation reversed the
-        ranking of the predictors. Configuration guidelines are derived.""",
+        predicted probability of a correct response. We show that, when evaluated against an
+        independent reference model, this accuracy-oriented ranking favours items that are too
+        easy: 92–94% of the recommended items lie above the upper bound of the Zone of Proximal
+        Development (ZPD), and pedagogical fit is lower than that of random selection. We propose
+        a model-agnostic, two-phase framework for pedagogically constrained question selection. In
+        the cold-start phase, ability is diagnosed with a Rasch model and a Bayesian grid
+        posterior, and items are selected by Fisher information under a ZPD constraint. In the
+        history-based phase, a ZPD/Flow re-ranking layer is applied to the calibrated predictions
+        of any model. An independent evaluation protocol comprises an oracle reference model,
+        model-free realized accuracy, a top-k upper bound, normalized gain, and student-level
+        paired tests. On responses of 3,850 students to 30 mathematics items, with four
+        predictors (Rasch, XGBoost, mastery-based logistic regression, neural collaborative
+        filtering), re-ranking raised the in-band rate from 0.05–0.06 to 0.38–0.48, closing
+        50–74% of the gap to the upper bound (p &lt; .001), provided that probabilities were
+        calibrated. In the cold-start phase, ZPD-weighted selection brought realized accuracy to
+        0.655 (target 0.65) at a small cost in measurement precision relative to computerized
+        adaptive testing. The findings replicated on a public English-proficiency dataset (2,922
+        test takers), and the framework performed comparably to Elo-based target-success-rate
+        selection. Self-referential evaluation reversed the ranking of the predictors.""",
         [
             "adaptive learning",
             "zone of proximal development",
@@ -131,8 +130,9 @@ def introduction(m: Manuscript) -> None:
             comprising an oracle reference model used only for evaluation, model-free realized
             accuracy, a top-k upper bound with a normalized gain, and paired tests with the student
             as the unit of analysis (Section 4).""",
-            """<b>C3: Statistically tested evidence</b> answering RQ1–RQ3 for four families of
-            predictors and three cold-start baselines (Section 5).""",
+            """<b>C3: Statistically tested evidence</b> answering RQ1–RQ3 for five predictors and
+            four cold-start baselines, including Elo-based target selection, replicated on a second,
+            public dataset (Section 5).""",
             """<b>C4: Configuration guidelines</b> derived from sensitivity analyses (RQ4; Sections 5.4
             and 6).""",
         ]
@@ -378,6 +378,18 @@ def design(m: Manuscript) -> None:
         response, which allows offline evaluation without assumptions about unobserved
         student–item pairs. {m.tn('setup')} summarises the experimental setup.""",
     )
+    m.p(
+        """<b>Second dataset.</b> To test generalization, all experiments were repeated on the
+        Examination for the Certificate of Proficiency in English (ECPE) data, a public dataset
+        widely used in psychometric research (Templin &amp; Bradshaw, 2014; Templin &amp;
+        Hoffman, 2013), distributed with the R
+        package <i>edmdata</i> under the MIT licence. It contains the scored responses of 2,922
+        test takers to 28 English grammar items with no missing values (overall proportion
+        correct 0.715) and an expert-defined Q-matrix of three skills (morphosyntactic, cohesive,
+        and lexical rules), which we use as category labels; the skill combination serves as the
+        topic. With 28 items, the per-student split is 14/5/9, so that 9 candidate items remain
+        per student, as in the main dataset (Appendix B).""",
+    )
     m.h("4.2 Experimental setup", 2)
     m.table(
         "setup",
@@ -396,7 +408,9 @@ def design(m: Manuscript) -> None:
              smoothed student and item proportions correct, topic, level, category labels); Mastery-LR
              (category-level mastery with Beta smoothing combined in a logistic regression); NCF
              (16-dimensional student and item embeddings, MLP with hidden layers of 64 and 32
-             units).""",
+             units); Elo (Pelánek, 2016; skill and difficulty updated after each training response
+             with step size <i>K</i>(<i>n</i>) = <i>a</i>/(1 + <i>bn</i>), responses processed in a
+             fixed random order because the data have no time stamps).""",
             ],
             [
                 "Hyperparameter tuning",
@@ -443,12 +457,19 @@ def design(m: Manuscript) -> None:
             with the highest predicted probability of success, the standard strategy of recommender
             systems; (b) <i>random selection</i>, computed as the expectation over random choices of
             2 items; (c) four predictors representing the IRT, knowledge tracing, gradient boosting,
-            and deep learning families, tuned under the same budget; and (d) uncalibrated and
-            isotonic-calibrated variants.""",
+            and deep learning families, tuned under the same budget; (d) uncalibrated and
+            isotonic-calibrated variants; and (e) <i>Elo target selection</i>, the approach of
+            Elo-based adaptive practice systems, which ranks items by the closeness of the
+            uncalibrated Elo prediction to <i>p</i>* (equivalent to ZPD re-ranking of Elo
+            predictions with <i>w</i> = 1).""",
             """<b>Cold-start phase:</b> (a) <i>random selection</i>; (b) a <i>fixed form</i>, in
             which every student receives the same sequence of items ordered by expected information
             under the prior; and (c) <i>CAT</i> with maximum Fisher information (van der Linden
-            &amp; Glas, 2010).""",
+            &amp; Glas, 2010); and (d) <i>Elo target selection</i>, in which the student's
+            skill starts at 0, is updated by Elo after each response using the calibrated item
+            difficulties, and the item whose predicted success probability is closest to
+            <i>p</i>* is asked next; <i>K</i>(<i>n</i>) is chosen by grid search on the
+            calibration students.""",
             """<b>Upper bound:</b> the highest in-band rate that an ideal top-2 selection could reach
             on the candidate items, as determined by the oracle reference model.""",
         ]

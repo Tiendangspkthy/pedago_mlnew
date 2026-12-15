@@ -7,11 +7,13 @@ import optuna
 from optuna.samplers import TPESampler
 
 from pedago_ml.base.ml_model import BaseMLModel
+from pedago_ml.ml_models.elo import EloModel
 from pedago_ml.ml_models.knowledge_tracing import KnowledgeTracingModel
 from pedago_ml.ml_models.ncf import NCFModel
 from pedago_ml.ml_models.rasch_joint import RaschJointModel
 from pedago_ml.ml_models.xgb import XGBModel
 from pedago_ml.utils.config import (
+    EloModelConfig,
     HistoryBasedPipelineConfig,
     KnowledgeTracingModelConfig,
     ModelSearchSpaceEntry,
@@ -22,9 +24,13 @@ from pedago_ml.utils.config import (
 )
 
 ModelConfig = Union[
-    XGBModelConfig, NCFModelConfig, KnowledgeTracingModelConfig, RaschJointModelConfig
+    XGBModelConfig,
+    NCFModelConfig,
+    KnowledgeTracingModelConfig,
+    RaschJointModelConfig,
+    EloModelConfig,
 ]
-ModelKey = Literal["xgb", "ncf", "knowledge_tracing", "rasch"]
+ModelKey = Literal["xgb", "ncf", "knowledge_tracing", "rasch", "elo"]
 
 
 @dataclass(frozen=True)
@@ -141,6 +147,8 @@ def get_subconfig(
         return pipeline_config.knowledge_tracing_config, KnowledgeTracingModel, False
     if model_key == "rasch":
         return pipeline_config.rasch_config, RaschJointModel, False
+    if model_key == "elo":
+        return pipeline_config.elo_config, EloModel, False
     raise ValueError(f"Unknown model_key: {model_key}")
 
 

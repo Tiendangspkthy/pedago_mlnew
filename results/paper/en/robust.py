@@ -134,6 +134,13 @@ SEED_ROWS = [
         "No (varied separately, Table B2)",
     ],
     ["Hyperparameter search (Optuna TPE sampler)", "12", "No"],
+    ["Order of training responses for Elo", "12", "No"],
+    [
+        "Calibration students used to choose <i>K</i>(<i>n</i>) of the Elo cold-start "
+        "baseline (1,000)",
+        "Replication seed 12–16",
+        "Yes",
+    ],
     [
         "Rasch MAP, Mastery-LR, Platt scaling, isotonic regression",
         "Deterministic",

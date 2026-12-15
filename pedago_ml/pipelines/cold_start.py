@@ -13,6 +13,7 @@ from pedago_ml.features.dataloader import DataLoader
 from pedago_ml.features.splitter import ColdStartSplitter
 from pedago_ml.pedagogical_eval import EvaluationBand
 from pedago_ml.psychometrics.ability_estimator import GridAbilityEstimator
+from pedago_ml.psychometrics.elo import elo_k, sigmoid, tune_elo_k
 from pedago_ml.psychometrics.posterior_updater import GridPosteriorUpdater
 from pedago_ml.psychometrics.rasch import RaschModel
 from pedago_ml.scoring import ColdStartSelector
@@ -41,6 +42,47 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         self.updater = GridPosteriorUpdater(config.posterior_config)
         self.estimator = GridAbilityEstimator(config.posterior_config)
         self.evaluator = ColdStartEvaluator()
+        self.elo_alpha = float(config.selector_config.elo.alpha)
+        self.elo_beta = float(config.selector_config.elo.beta)
+
+    def _tune_elo(self, calibration_df: pd.DataFrame, item_bank: pd.DataFrame) -> None:
+        """Choose the Elo uncertainty function on calibration students only."""
+        cfg = self.config.selector_config.elo
+        if not cfg.tune:
+            return
+        difficulty = item_bank.set_index(self.config.item_id)[
+            self.config.rasch_config.output.difficulty_col
+        ].to_dict()
+        groups = list(calibration_df.groupby(self.config.user_id))
+        rng = np.random.default_rng(self.config.selector_config.seed)
+        pick = rng.permutation(len(groups))[: cfg.n_tuning_students]
+        students = [
+            dict(
+                zip(
+                    groups[j][1][self.config.item_id].astype(int),
+                    groups[j][1][self.config.target].astype(int),
+                )
+            )
+            for j in sorted(pick)
+        ]
+        alpha, beta, loss = tune_elo_k(
+            students,
+            {int(k): float(v) for k, v in difficulty.items()},
+            target=float(self.config.selector_config.zpd.target_probability),
+            n_items=self.config.stopping_config.max_questions,
+            alphas=cfg.alpha_grid,
+            betas=cfg.beta_grid,
+            initial_theta=cfg.initial_theta,
+        )
+        self.elo_alpha, self.elo_beta = alpha, beta
+        logger.info(
+            "Elo K tuned on {} calibration students: alpha={}, beta={} "
+            "(log loss {:.4f})",
+            len(students),
+            alpha,
+            beta,
+            loss,
+        )
 
     def output_path(self, output_dir: Path | str | None = None) -> Path:
         base = self.output_dir if output_dir is None else Path(output_dir)
@@ -135,6 +177,21 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
             return summary.theta_map
         return summary.theta_mean
 
+    def _elo_pick(self, scored: pd.DataFrame, theta: float) -> pd.Series:
+        """Item whose Elo success probability is closest to the target."""
+        scored = scored.sort_values(self.config.item_id)
+        beta = scored[self.config.rasch_config.output.difficulty_col]
+        target = float(self.config.selector_config.zpd.target_probability)
+        gap = np.abs(sigmoid(theta - beta.to_numpy(np.float64)) - target)
+        return scored.iloc[int(np.argmin(gap))]
+
+    def _elo_update(
+        self, theta: float, item: pd.Series, response: int, n_previous: int
+    ) -> float:
+        beta = float(item[self.config.rasch_config.output.difficulty_col])
+        p = float(sigmoid(theta - beta))
+        return theta + elo_k(n_previous, self.elo_alpha, self.elo_beta) * (response - p)
+
     def _run_single_student_episode(
         self,
         student_id: int,
@@ -149,6 +206,8 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         ].to_dict()
 
         rng = np.random.default_rng([self.config.selector_config.seed, student_id])
+        is_elo = self.config.selector_config.strategy == "elo"
+        elo_theta = float(self.config.selector_config.elo.initial_theta)
         step_idx = 0
         while True:
             step_idx += 1
@@ -163,8 +222,12 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
                 candidates, posterior, asked, rng=rng
             )
             top = choice.scored_candidates.iloc[0]
+            if is_elo:
+                top = self._elo_pick(choice.scored_candidates, elo_theta)
             qid = int(top[self.config.item_id])
             response = int(lookup[qid])
+            if is_elo:
+                elo_theta = self._elo_update(elo_theta, top, response, step_idx - 1)
             beta_q = float(top[self.config.rasch_config.output.difficulty_col])
 
             prior_summary = self.estimator.summarize(posterior)
@@ -207,6 +270,7 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         return {
             "summary": final_summary,
             "step_rows": step_rows,
+            "elo_theta": elo_theta if is_elo else None,
         }
 
     def run(self) -> PipelineArtifacts:
@@ -218,6 +282,8 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
         item_bank = self._build_item_bank(eval_df, rasch)
         if self.config.selector_config.strategy == "fixed":
             self.selector.prepare_fixed_order(item_bank, self.updater.initialize())
+        if self.config.selector_config.strategy == "elo":
+            self._tune_elo(calibration_df, item_bank)
 
         summary_rows: list[dict[str, Any]] = []
         step_rows: list[dict[str, Any]] = []
@@ -234,6 +300,8 @@ class ColdStartPipeline(BasePipeline[ColdStartPipelineConfig]):
                 if self.config.posterior_config.estimator == "map"
                 else estimate.theta_mean
             )
+            if episode["elo_theta"] is not None:  # Elo baseline reports its own skill
+                theta_est = episode["elo_theta"]
             theta_oracle = self._estimate_oracle_theta(student_df, item_bank)
             summary_rows.append(
                 {
@@ -324,7 +392,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--strategy",
         type=str,
-        choices=("adaptive", "random", "fixed"),
+        choices=("adaptive", "random", "fixed", "elo"),
         default=None,
         help="Override selector_config.strategy (random / fixed are baselines)",
     )

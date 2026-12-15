@@ -217,6 +217,32 @@ class RaschJointModelConfig(BaseConfig):
     output: MLModelOutputConfig = MLModelOutputConfig()
 
 
+class EloParamsConfig(BaseModel):
+    """Elo rating with uncertainty function K(n) = alpha / (1 + beta * n)."""
+
+    alpha: float = 1.0
+    beta: float = 0.05
+    n_passes: int = 1
+    random_state: int = 12
+
+    @model_validator(mode="after")
+    def validate_params(self) -> "EloParamsConfig":
+        if self.alpha <= 0 or self.beta < 0:
+            raise ValueError("Elo requires alpha > 0 and beta >= 0")
+        if self.n_passes < 1:
+            raise ValueError("n_passes must be >= 1")
+        return self
+
+
+class EloModelConfig(BaseConfig):
+    model_name: str = "elo"
+    threshold: float = 0.5
+    probability_col: Optional[str] = None
+    model_params: EloParamsConfig = EloParamsConfig()
+    tuning: Optional[ModelTuningConfig] = None
+    output: MLModelOutputConfig = MLModelOutputConfig()
+
+
 class ZPDParamsConfig(BaseModel):
     score_mode: Literal["probability", "ability_difficulty"] = "probability"
 
@@ -332,6 +358,7 @@ class HistoryBasedPipelineConfig(BasePipelineConfig):
         KnowledgeTracingModelConfig()
     )
     rasch_config: RaschJointModelConfig = RaschJointModelConfig()
+    elo_config: EloModelConfig = EloModelConfig()
     calibration: CalibrationConfig = CalibrationConfig()
 
 
@@ -409,6 +436,26 @@ class ColdStartZPDConfig(BaseModel):
         return self
 
 
+class ColdStartEloConfig(BaseModel):
+    """Elo target-success-rate baseline (strategy="elo").
+
+    With ``tune`` the uncertainty function K(n) = alpha / (1 + beta * n) is chosen
+    on the calibration students (grid search); otherwise alpha / beta are used.
+    """
+
+    alpha: float = 1.0
+    beta: float = 0.05
+    initial_theta: float = 0.0
+    tune: bool = True
+    alpha_grid: list[float] = Field(
+        default_factory=lambda: [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+    )
+    beta_grid: list[float] = Field(
+        default_factory=lambda: [0.0, 0.05, 0.1, 0.2, 0.5, 1.0]
+    )
+    n_tuning_students: int = 1000
+
+
 class ColdStartSelectorConfig(BaseModel):
     """Next-question policy for cold-start episodes.
 
@@ -417,13 +464,16 @@ class ColdStartSelectorConfig(BaseModel):
       - "random":   uniform random unasked item (baseline; seeded per student).
       - "fixed":    same non-adaptive sequence for every student, ordered by
                     expected Fisher information under the prior (baseline).
+      - "elo":      Elo skill update + item closest to the target probability
+                    (adaptive-practice baseline, see ``elo``).
     """
 
-    strategy: Literal["adaptive", "random", "fixed"] = "adaptive"
+    strategy: Literal["adaptive", "random", "fixed", "elo"] = "adaptive"
     seed: int = 12
     info_weight: float = 0.5
     zpd: ColdStartZPDConfig = ColdStartZPDConfig()
     similarity: SimilarityPenaltyConfig = SimilarityPenaltyConfig()
+    elo: ColdStartEloConfig = ColdStartEloConfig()
 
 
 class StoppingConfig(BaseModel):

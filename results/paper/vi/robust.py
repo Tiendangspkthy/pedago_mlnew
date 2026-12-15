@@ -140,6 +140,13 @@ SEED_ROWS = [
         "Không (thay đổi riêng, Bảng B2)",
     ],
     ["Tìm siêu tham số (bộ lấy mẫu TPE của Optuna)", "12", "Không"],
+    ["Thứ tự các câu trả lời huấn luyện của Elo", "12", "Không"],
+    [
+        "Nhóm học sinh định cỡ dùng để chọn <i>K</i>(<i>n</i>) cho phương pháp Elo ở giai "
+        "đoạn khởi đầu lạnh (1&nbsp;000)",
+        "Hạt giống của lần lặp 12–16",
+        "Có",
+    ],
     [
         "Rasch MAP, Mastery-LR, hiệu chuẩn Platt, hồi quy đơn điệu",
         "Tất định",

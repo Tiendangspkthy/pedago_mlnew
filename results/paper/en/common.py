@@ -183,6 +183,9 @@ class Results:
         self.seedvar = pd.read_csv(res / "stats" / "model_seed_variability.csv")
         self.sim = pd.read_csv(res / "stats" / "sim_summary.csv").set_index("policy")
         self.simt = pd.read_csv(res / "stats" / "sim_tests.csv")
+        self.h2 = pd.read_csv(res / "stats" / "second_dataset_history.csv")
+        self.c2 = pd.read_csv(res / "stats" / "second_dataset_cold.csv")
+        self.t2 = pd.read_csv(res / "stats" / "elo_ecpe_tests.csv")
 
     def wtest(self, model: str, metric: str) -> pd.Series:
         w = self.wcmp
@@ -197,6 +200,22 @@ class Results:
         t = self.simt
         r = t[(t["comparison"] == f"{policy} vs cat") & (t["metric"] == metric)]
         assert len(r) == 1, (policy, metric)
+        return r.iloc[0]
+
+    def hist2(self, ds: str, model: str) -> pd.Series:
+        r = self.h2[(self.h2["dataset"] == ds) & (self.h2["model"] == model)]
+        assert len(r) == 1, (ds, model)
+        return r.iloc[0]
+
+    def cold2(self, ds: str, policy: str) -> pd.Series:
+        r = self.c2[(self.c2["dataset"] == ds) & (self.c2["policy"] == policy)]
+        assert len(r) == 1, (ds, policy)
+        return r.iloc[0]
+
+    def test2(self, comparison: str, metric: str) -> pd.Series:
+        t = self.t2
+        r = t[(t["comparison"] == comparison) & (t["metric"] == metric)]
+        assert len(r) == 1, (comparison, metric)
         return r.iloc[0]
 
     def sv(self, model: str, metric: str) -> pd.Series:

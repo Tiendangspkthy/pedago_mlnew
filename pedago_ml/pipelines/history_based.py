@@ -571,7 +571,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        choices=("xgb", "ncf", "knowledge_tracing", "rasch"),
+        choices=("xgb", "ncf", "knowledge_tracing", "rasch", "elo"),
         default="xgb",
         help="ML model to train and rank with",
     )

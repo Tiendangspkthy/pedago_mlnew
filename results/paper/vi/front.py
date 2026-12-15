@@ -41,28 +41,29 @@ def title_page(m: Manuscript) -> None:
 
 def abstract(m: Manuscript) -> None:
     m.abstract(
-        """Các hệ thống luyện tập thích ứng thường chọn câu hỏi tiếp theo bằng cách xếp hạng
-        các câu hỏi theo xác suất trả lời đúng do một mô hình học máy dự đoán. Nghiên cứu này
-        chỉ ra rằng, khi được đánh giá bằng một mô hình tham chiếu độc lập, cách xếp hạng
-        hướng độ chính xác như vậy ưu tiên các câu hỏi quá dễ: 92–94% câu hỏi được đề xuất
-        nằm trên cận trên của vùng phát triển gần nhất (Zone of Proximal Development – ZPD),
-        và mức độ phù hợp sư phạm còn thấp hơn so với chọn ngẫu nhiên. Chúng tôi đề xuất một
-        khung phương pháp hai giai đoạn, độc lập với mô hình, cho bài toán lựa chọn câu hỏi có
-        ràng buộc sư phạm. Ở giai đoạn khởi đầu lạnh, năng lực của người học mới được chẩn đoán
-        bằng mô hình Rasch và phân phối hậu nghiệm Bayes trên lưới; câu hỏi được chọn theo
-        lượng thông tin Fisher dưới ràng buộc ZPD. Ở giai đoạn có dữ liệu lịch sử, một tầng xếp
-        hạng lại theo vùng ZPD/Flow được áp dụng trên xác suất đã hiệu chuẩn của một mô hình dự
-        đoán bất kỳ. Khung phương pháp đi kèm một quy trình đánh giá độc lập gồm mô hình tham
+        """Các hệ thống luyện tập thích ứng thường chọn câu hỏi tiếp theo bằng cách xếp hạng các
+        câu hỏi theo xác suất trả lời đúng do mô hình học máy dự đoán. Chúng tôi chỉ ra rằng,
+        khi được đánh giá bằng một mô hình tham chiếu độc lập, cách xếp hạng hướng độ chính xác
+        này ưu tiên các câu hỏi quá dễ: 92–94% câu hỏi được đề xuất nằm trên cận trên của vùng
+        phát triển gần nhất (zone of proximal development – ZPD), và mức độ phù hợp sư phạm còn
+        thấp hơn chọn ngẫu nhiên. Chúng tôi đề xuất một khung phương pháp hai giai đoạn, độc lập
+        với mô hình, cho bài toán lựa chọn câu hỏi có ràng buộc sư phạm. Ở giai đoạn khởi đầu
+        lạnh, năng lực được chẩn đoán bằng mô hình Rasch và phân phối hậu nghiệm Bayes trên
+        lưới; câu hỏi được chọn theo lượng thông tin Fisher dưới ràng buộc ZPD. Ở giai đoạn có
+        dữ liệu lịch sử, một tầng xếp hạng lại theo vùng ZPD/Flow được áp dụng trên xác suất đã
+        hiệu chuẩn của một mô hình dự đoán bất kỳ. Quy trình đánh giá độc lập gồm mô hình tham
         chiếu (oracle), tỉ lệ trả lời đúng thực tế không phụ thuộc mô hình, cận trên top-k, mức
         cải thiện chuẩn hóa và kiểm định ghép cặp theo từng học sinh. Trên dữ liệu trả lời của
-        3&nbsp;850 học sinh với 30 câu hỏi toán, với bốn mô hình dự đoán (Rasch, XGBoost, hồi quy
-        logistic dựa trên mức thành thạo và lọc cộng tác nơ-ron), bước xếp hạng lại nâng tỉ lệ thuộc vùng từ 0,05–0,06 lên 0,38–0,48, thu hẹp
-        50–74% khoảng cách giữa chọn ngẫu nhiên và cận trên (p &lt; 0,001), với điều kiện xác
-        suất dự đoán đã được hiệu chuẩn. Ở giai đoạn khởi đầu lạnh, chế độ trọng số ZPD đưa tỉ
-        lệ trả lời đúng thực tế lên 0,655 (mục tiêu 0,65), với độ chính xác ước lượng năng lực
-        chỉ giảm nhẹ so với trắc nghiệm thích ứng trên máy tính (khoảng 2–3% trong mô phỏng với
-        năng lực thật đã biết). Đánh giá tự tham chiếu làm đảo ngược thứ hạng của các mô hình dự
-        đoán. Từ các kết quả này, chúng tôi rút ra hướng dẫn cấu hình cho khung phương pháp.""",
+        3&nbsp;850 học sinh với 30 câu hỏi toán, với bốn mô hình dự đoán (Rasch, XGBoost, hồi
+        quy logistic dựa trên mức thành thạo, lọc cộng tác nơ-ron), bước xếp hạng lại nâng tỉ
+        lệ thuộc vùng từ 0,05–0,06 lên 0,38–0,48, thu hẹp 50–74% khoảng cách đến cận trên
+        (p &lt; 0,001), với điều kiện xác suất dự đoán đã được hiệu chuẩn. Ở giai đoạn khởi đầu
+        lạnh, chế độ trọng số ZPD đưa tỉ lệ trả lời đúng thực tế lên 0,655 (mục tiêu 0,65), với
+        độ chính xác đo lường chỉ giảm nhẹ so với trắc nghiệm thích ứng trên máy tính. Các kết
+        quả được lặp lại trên một bộ dữ liệu công khai về năng lực tiếng Anh (2&nbsp;922 thí
+        sinh), và khung phương pháp cho kết quả tương đương phương pháp chọn câu theo tỉ lệ
+        thành công mục tiêu dựa trên Elo. Đánh giá tự tham chiếu làm đảo ngược thứ hạng của các
+        mô hình dự đoán.""",
         [
             "học tập thích ứng",
             "vùng phát triển gần nhất",
@@ -135,8 +136,10 @@ def introduction(m: Manuscript) -> None:
             tham chiếu (oracle) chỉ dùng để đánh giá, tỉ lệ trả lời đúng thực tế không phụ thuộc
             mô hình, cận trên top-k cùng mức cải thiện chuẩn hóa, và các kiểm định ghép cặp với
             đơn vị phân tích là học sinh (Mục 4).""",
-            """<b>(iii) Bằng chứng có kiểm định thống kê</b> trả lời CH1–CH3 cho bốn họ mô hình
-            dự đoán và ba phương pháp đối chứng ở giai đoạn khởi đầu lạnh (Mục 5).""",
+            """<b>(iii) Bằng chứng có kiểm định thống kê</b> trả lời CH1–CH3 cho năm mô hình dự
+            đoán và bốn phương pháp đối chứng ở giai đoạn khởi đầu lạnh, trong đó có phương pháp
+            chọn câu theo mục tiêu dựa trên Elo, được lặp lại trên một bộ dữ liệu công khai thứ
+            hai (Mục 5).""",
             """<b>(iv) Hướng dẫn cấu hình</b> rút ra từ các phân tích độ nhạy (CH4; Mục 5.4 và
             Mục 6).""",
         ]
@@ -393,6 +396,19 @@ def design(m: Manuscript) -> None:
         định về các cặp học sinh – câu hỏi không quan sát được. {m.tn('setup')} tóm tắt thiết
         lập thực nghiệm.""",
     )
+    m.p(
+        """<b>Bộ dữ liệu thứ hai.</b> Để kiểm tra khả năng tổng quát hóa, toàn bộ thực nghiệm
+        được lặp lại trên dữ liệu của kỳ thi Examination for the Certificate of Proficiency in
+        English (ECPE), một bộ dữ liệu công khai được dùng rộng rãi trong nghiên cứu đo lường
+        (Templin &amp; Bradshaw, 2014; Templin &amp; Hoffman, 2013), phân phối kèm gói R
+        <i>edmdata</i> theo giấy phép MIT. Bộ dữ liệu gồm kết quả đã chấm điểm của 2&nbsp;922
+        thí sinh với 28 câu hỏi ngữ pháp tiếng Anh, không có giá trị khuyết (tỉ lệ trả lời đúng
+        chung 0,715), cùng một ma trận Q do chuyên gia xác định với ba kỹ năng (quy tắc hình
+        thái – cú pháp, quy tắc liên kết và quy tắc từ vựng), được dùng làm nhãn phân loại; tổ
+        hợp kỹ năng được dùng làm chủ đề. Với 28 câu hỏi, cách chia theo từng học sinh là
+        14/5/9, nên mỗi học sinh vẫn có 9 câu hỏi ứng viên như ở bộ dữ liệu chính (Phụ lục
+        B).""",
+    )
     m.h("4.2 Thiết lập thực nghiệm", 2)
     m.table(
         "setup",
@@ -411,7 +427,10 @@ def design(m: Manuscript) -> None:
                 MAP); XGBoost (đặc trưng: tỉ lệ trả lời đúng đã làm trơn của học sinh và câu hỏi,
                 chủ đề, cấp độ, nhãn phân loại); Mastery-LR (mức thành thạo theo nhãn phân loại, làm trơn
                 Beta, kết hợp trong hồi quy logistic); NCF (vectơ nhúng 16 chiều cho học sinh và
-                câu hỏi, mạng perceptron nhiều tầng với các tầng ẩn 64 và 32 nơ-ron).""",
+                câu hỏi, mạng perceptron nhiều tầng với các tầng ẩn 64 và 32 nơ-ron); Elo (Pelánek,
+                2016; năng lực và độ khó được cập nhật sau mỗi câu trả lời huấn luyện với bước
+                <i>K</i>(<i>n</i>) = <i>a</i>/(1 + <i>bn</i>), các câu trả lời được xử lý theo một
+                thứ tự ngẫu nhiên cố định vì dữ liệu không có mốc thời gian).""",
             ],
             [
                 "Tối ưu siêu tham số",
@@ -472,11 +491,18 @@ def _baselines_metrics(m: Manuscript) -> None:
             ý; (b) <i>chọn ngẫu nhiên</i>, tính bằng kỳ vọng trên các cách chọn ngẫu nhiên 2 câu
             hỏi; (c) bốn mô hình dự đoán đại diện cho các họ IRT, truy vết tri thức, tăng cường
             gradient và học sâu, được tối ưu với cùng ngân sách; (d) các biến thể không hiệu
-            chuẩn và hiệu chuẩn bằng hồi quy đơn điệu.""",
+            chuẩn và hiệu chuẩn bằng hồi quy đơn điệu; (e) <i>chọn câu theo mục tiêu dựa trên
+            Elo</i>, cách làm của các hệ thống luyện tập thích ứng dùng Elo, xếp hạng câu hỏi theo
+            mức độ gần <i>p</i>* của xác suất dự đoán Elo chưa hiệu chuẩn (tương đương xếp hạng
+            lại ZPD trên dự đoán của Elo với <i>w</i> = 1).""",
             """<b>Giai đoạn khởi đầu lạnh:</b> (a) <i>chọn ngẫu nhiên</i>; (b) <i>bộ câu hỏi cố
             định</i>, trong đó mọi học sinh nhận cùng một dãy câu hỏi được sắp theo lượng thông
             tin kỳ vọng dưới phân phối tiên nghiệm; (c) <i>CAT</i> theo nguyên tắc thông tin
-            Fisher cực đại (van der Linden &amp; Glas, 2010).""",
+            Fisher cực đại (van der Linden &amp; Glas, 2010); (d) <i>chọn câu theo mục tiêu
+            dựa trên Elo</i>: năng lực của học sinh bắt đầu từ 0, được cập nhật bằng Elo sau mỗi
+            câu trả lời với độ khó câu hỏi đã định cỡ, và câu hỏi có xác suất trả lời đúng dự đoán
+            gần <i>p</i>* nhất được hỏi tiếp; <i>K</i>(<i>n</i>) được chọn bằng tìm kiếm lưới trên
+            nhóm học sinh định cỡ.""",
             """<b>Cận trên:</b> tỉ lệ thuộc vùng cao nhất mà một cách chọn top-2 lý tưởng có thể
             đạt được trên tập câu hỏi ứng viên, xác định theo mô hình tham chiếu.""",
         ]

@@ -16,7 +16,22 @@ def discussion(m: Manuscript) -> None:
         than from a particular model. Pedagogical constraints should therefore be designed as a
         separate, model-independent component, as in the proposed framework. With calibrated
         probabilities, such a component recovers most of the attainable pedagogical fit (RQ2), and
-        in the cold-start phase it does so at only a small cost in measurement precision (RQ3).""",
+        in the cold-start phase it does so at only a small cost in measurement precision (RQ3).
+        The same pattern on a second dataset from a different domain and with a different
+        difficulty distribution (Section 5.8) indicates that these conclusions are not specific
+        to one item bank.""",
+    )
+    m.p(
+        """The comparison with Elo target selection (Section 5.9) clarifies what the framework
+        adds. Selecting the item whose predicted success probability is closest to a target is
+        already common in Elo-based practice systems, and with a well-calibrated IRT-type
+        predictor and <i>w</i> = 1 the framework reduces to almost the same rule. Its
+        contribution is therefore not a better ranking rule for such predictors but (i) a way to
+        apply the rule to any predictor, with calibration as a necessary step for those that
+        are not well calibrated; (ii) a cold-start diagnosis with a posterior distribution, which
+        was more robust than Elo on the easier test and supports stopping rules; and (iii) an
+        evaluation protocol that makes such comparisons possible without relying on the
+        predictions of the evaluated model.""",
     )
     m.h("6.2 Configuration guidelines", 2)
     m.p("The sensitivity analyses (RQ4) lead to the following recommendations:")
@@ -61,9 +76,11 @@ def discussion(m: Manuscript) -> None:
     m.h("6.5 Limitations and future work", 2)
     m.bullets(
         [
-            """The study uses a single dataset with a bank of 30 items and no information on
-            temporal order. The small bank limits the upper bound and reduces the benefit of the
-            ZPD constraint for long tests (Fig. A1).""",
+            """Both datasets are complete response matrices from tests with small banks (30 and
+            28 items) and no information on temporal order, rather than logs of adaptive
+            practice. The small banks limit the upper bound and reduce the benefit of the ZPD
+            constraint for long tests (Fig. A1); validation on large, sparse practice logs
+            remains necessary.""",
             """Offline evaluation measures the appropriateness of difficulty, not learning outcomes;
             effects on learning must be established in online experiments with learners.""",
             """The oracle is a Rasch model and may favour the Rasch predictor. However, the
@@ -104,7 +121,9 @@ def conclusion(m: Manuscript) -> None:
         is less pedagogically appropriate than random selection; (ii) re-ranking closes 50–74% of
         the gap to the upper bound when predicted probabilities are calibrated; and (iii) in the
         cold-start phase, the ZPD constraint brings item difficulty to the target level at only a
-        small cost in measurement precision relative to CAT. The framework and the evaluation protocol
+        small cost in measurement precision relative to CAT. These findings replicated on a
+        second, public dataset, and the framework performed comparably to Elo-based
+        target-success-rate selection, which it contains as a special case. The framework and the evaluation protocol
         are independent of the predictor and can be combined with future learner models.""",
     )
 
@@ -232,6 +251,11 @@ REFERENCES = [
     "Schein, A. I., Popescul, A., Ungar, L. H., &amp; Pennock, D. M. (2002). Methods and metrics "
     "for cold-start recommendations. In <i>Proceedings of the 25th Annual International ACM "
     "SIGIR Conference on Research and Development in Information Retrieval</i> (pp. 253–260).",
+    "Templin, J., &amp; Bradshaw, L. (2014). Hierarchical diagnostic classification models: A "
+    "family of models for estimating and testing attribute hierarchies. <i>Psychometrika, "
+    "79</i>(2), 317–339.",
+    "Templin, J., &amp; Hoffman, L. (2013). Obtaining diagnostic classification model estimates "
+    "using Mplus. <i>Educational Measurement: Issues and Practice, 32</i>(2), 37–50.",
     "van der Linden, W. J., &amp; Glas, C. A. W. (Eds.). (2010). <i>Elements of adaptive "
     "testing</i>. Springer.",
     "Vie, J.-J., &amp; Kashima, H. (2019). Knowledge tracing machines: Factorization machines for "
@@ -284,6 +308,9 @@ def appendices(m: Manuscript, fig_dir: Path, d: Results) -> None:
         <i>make_*.py</i> scripts generate every table and figure from the outputs. The provenance
         of the data (with SHA-256 hashes) and the code version of each experimental step are
         recorded in <i>results/README.md</i>. The scripts in <i>results/extra/</i> rerun the
-        robustness checks of Section 5.7 and the comparison of pedagogical weights.""",
+        robustness checks of Section 5.7 and the comparison of pedagogical weights, and
+        <i>ecpe_prepare.py</i>, <i>elo_ecpe_configs.py</i>, <i>run_elo_ecpe.sh</i> and
+        <i>elo_ecpe_stats.py</i> rerun the ECPE replication and the Elo baselines
+        (Sections 5.8–5.9).""",
     )
     robust.seed_tables(m, d)

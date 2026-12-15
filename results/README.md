@@ -10,8 +10,9 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | Data | Thư mục Google Drive `AEGlobal` (https://drive.google.com/drive/folders/172F3tGx_HuNgChDQSFbPAwUMPR7xX7PU), tải về `data/AEGlobal/` |
 | `full_data.csv` (3.850 học sinh × 30 câu) | sha256 `4dea7160255500682cd10d7f678c278fe2e97420cd930b2c6476f810aa9c5dcc` |
 | `item_specification.csv` | sha256 `965c7041c45891b86d04cd1f23eb18b63baa0733bc2b6070db0cf77f663eb0df` |
+| Bộ dữ liệu thứ hai (ECPE) | Gói R `edmdata` 1.3.0 trên CRAN (giấy phép MIT), `edmdata_1.3.0.tar.gz` sha256 `5c3bfdb78e216653acf55ac94537e0468f02bb03b739c3b34679a9e2464501a1`; chuyển định dạng bằng `extra/ecpe_prepare.py` → `full_data.csv` (2.922 thí sinh × 28 câu) sha256 `d3c09a1ddfa44cdb911b8e7967b40e57f34014353925d0adeaef357a6fac8969`, `item_specification.csv` sha256 `409390eddbd296785c10c31ecaf4f47ac001c4189adfec7a90b80c831abe6c4d` |
 | Seed | 12, 13, 14, 15, 16 (`--seed`; 12 là mặc định cũ) |
-| Ngày chạy | Bước 4: 2026-12-07. Bước 5: 2026-12-07 22:39 → 2026-12-08 00:12 (92 phút). Bước 7, bước 6, chia 70/20/10: 2026-12-08 00:12 → 02:36. Bước 8: 06:58 → 07:51. Server `/srv/pedago_ml`, GPU RTX 2080 Ti (chỉ NCF dùng GPU) |
+| Ngày chạy | Bước 4: 2026-12-07. Bước 5: 2026-12-07 22:39 → 2026-12-08 00:12 (92 phút). Bước 7, bước 6, chia 70/20/10: 2026-12-08 00:12 → 02:36. Bước 8: 06:58 → 07:51. Elo + ECPE: 2026-12-15, khoảng 09:30 → 10:50. Server `/srv/pedago_ml`, GPU RTX 2080 Ti (chỉ NCF dùng GPU) |
 
 ## File
 
@@ -41,6 +42,9 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `stats/w_comparison.csv` | Kiểm định ghép cặp *w* = 1 so với *w* = 0,6 (Platt, 4 mô hình, tỉ lệ thuộc vùng và tỉ lệ đúng thực tế, Holm trên 8 phép so sánh). Script: `extra/w_stats.py` (đọc `outputs/vantien/step6_tradeoff/platt/w{0.6,1.0}`) |
 | `stats/model_seed_variability.csv` | Độ biến thiên theo seed mô hình (`random_state` 12–16, chia dữ liệu seed 12, XGBoost và NCF, Platt) so với theo seed chia dữ liệu. Script: `extra/seedvar.sh` |
 | `stats/sim_runs.csv`, `sim_summary.csv`, `sim_tests.csv` | Mô phỏng khởi đầu lạnh với năng lực thật đã biết: 5 bộ dữ liệu sinh từ mô hình Rasch (θ, β của oracle làm tham số thật), chạy 5 chiến lược; RMSE so với θ thật và so với θ tham chiếu, tỉ lệ thuộc vùng theo xác suất thật, kiểm định so với CAT (bootstrap theo học sinh, Wilcoxon, Holm trên 6 phép so sánh). Script: `extra/sim_make.py` → `extra/sim_run.sh` → `extra/sim_analyze.py` |
+| `stats/second_dataset_history.csv`, `second_dataset_cold.csv` | **Elo và bộ dữ liệu thứ hai (ECPE)**: tóm tắt history-based (5 mô hình gồm Elo, AUC, ECE, tỉ lệ thuộc vùng / tỉ lệ đúng thực tế theo ML-only, ZPD + Platt với w = 0,6 và w = 1, chọn câu theo mục tiêu bằng Elo, mức trần, mức lợi chuẩn hóa) và cold-start (6 chính sách gồm Elo) trên cả hai bộ dữ liệu |
+| `stats/elo_ecpe_tests.csv` | 48 kiểm định ghép cặp cho phần ECPE và Elo (cùng phương pháp với `make_stats.py`, Holm trong phạm vi file này) |
+| `extra/ecpe_prepare.py`, `extra/elo_ecpe_configs.py`, `extra/run_elo_ecpe.sh`, `extra/elo_ecpe_stats.py` | Chuyển dữ liệu ECPE → sinh config → chạy toàn bộ (khoảng 1,5–2 giờ, 270 lần chạy) → sinh 3 CSV ở trên. Output thô: `outputs/vantien/elo_aeg/`, `outputs/vantien/ecpe/` |
 | **`paper/PLAN.md`** | **Kế hoạch paper: bảng và hình chốt, vị trí từng mục, đóng góp C1–C4, phản hồi góp ý reviewer** |
 | `paper/tables.md`, `paper/tables.tex` | 4 bảng chính T2–T5 (Markdown + LaTeX booktabs) |
 | `paper/figures/` | Các hình chính đặt tên theo paper (Hình 2–5, A1), dạng `.pdf` và `.png` |
@@ -54,7 +58,7 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `paper/build_paper.py` | Sinh `draft_vi.pdf` (reportlab); số bảng/hình gán tự động theo khóa nên tham chiếu chéo không lệch |
 | `paper/fig1_framework.py`, `paper/figures_vi.py` | Sinh Hình 1 (sơ đồ khung phương pháp) và bản tiếng Việt của các hình kết quả `figures/vi_hinh*.png/.pdf` (chạy lại đúng hàm vẽ gốc trên CSV, chỉ dịch nhãn và dùng dấu phẩy thập phân). Thứ tự hình trong bản thảo: 1 khung phương pháp, 2 độ tin cậy, 3 RMSE khởi đầu lạnh, 4 trọng số w, 5 vùng mục tiêu, A1 quy tắc dừng |
 
-Cột trong CSV: `metric, label, mean, std (ddof=1), min, max, n`. `label` là tên mô hình (`rasch`, `xgb`, `knowledge_tracing`, `ncf`) hoặc tên chính sách (`random`, `fixed`, `cat`, `weighted`, `filter`).
+Cột trong CSV: `metric, label, mean, std (ddof=1), min, max, n`. `label` là tên mô hình (`rasch`, `xgb`, `knowledge_tracing`, `ncf`, `elo`) hoặc tên chính sách (`random`, `fixed`, `cat`, `weighted`, `filter`).
 
 ## Thiết lập
 
@@ -189,6 +193,25 @@ Vùng được dùng cho cả việc chọn câu lẫn việc chấm điểm. C�
     - Cả hai biến thể ZPD đều có nhiều câu trong vùng hơn CAT (+0,075 và +0,085) và tỉ lệ làm đúng cao hơn (+0,12 và +0,17).
     - Vậy weighted tăng lợi ích sư phạm mà không làm giảm độ chính xác đo lường so với CAT.
 
+## Bộ dữ liệu thứ hai (ECPE) và baseline Elo
+
+**Thay đổi trong thư viện.**
+- `pedago_ml/ml_models/elo.py`: `EloModel` (mô hình dự đoán thứ năm, `--model elo`): P = σ(θ_u − d_i), cập nhật θ += K(n)(y − p), d −= K(n)(y − p), K(n) = α/(1 + βn) (Pelánek, 2016). Dữ liệu không có thứ tự thời gian, nên duyệt các câu trả lời train theo một thứ tự ngẫu nhiên cố định (`random_state`). α, β tune bằng Optuna 40 lượt theo LogLoss như các mô hình khác.
+- `pedago_ml/psychometrics/elo.py` và `--strategy elo` ở cold-start: θ học sinh bắt đầu từ 0, cập nhật bằng Elo với β đã hiệu chuẩn, mỗi bước chọn câu có p gần 0,65 nhất. K được chọn bằng tìm kiếm lưới trên 1.000 học sinh hiệu chuẩn (LogLoss trên các câu chưa hỏi sau 10 câu).
+- Config: `elo_config` (history), `selector_config.elo` (cold-start). Test: `tests/test_elo.py`.
+
+**Baseline Elo ở history-based** là Elo chưa hiệu chỉnh + ZPD với w = 1. Vì vùng [0,55; 0,75] đối xứng quanh p\* = 0,65, cách này tương đương chọn câu có p gần mục tiêu nhất.
+
+**ECPE** (Examination for the Certificate of Proficiency in English, phần ngữ pháp): 28 câu, Q-matrix 3 kỹ năng (A hình thái – cú pháp, B liên kết, C từ vựng), tỉ lệ đúng chung 0,715 (dễ hơn dữ liệu toán). Chia 14/5/9 câu mỗi học sinh, mọi thiết lập khác giữ nguyên.
+
+**Kết luận.**
+
+28. **Kết quả chính lặp lại trên ECPE.** Xếp hạng chỉ theo ML lại kém ngẫu nhiên (Rasch: −0,171). ZPD + Platt nâng tỉ lệ thuộc vùng thêm 0,346–0,526 với cả 5 mô hình (p_Holm < 0,001), mức lợi chuẩn hóa 0,37–0,70. Rasch vẫn đứng đầu (hơn NCF +0,017). Platt chỉ có ích rõ với Mastery-LR (+0,016, p_Holm = 0,006). Cold-start: CAT tốt hơn random và đề cố định; ZPD weighted có cùng RMSE với CAT (+0,000 [−0,011; 0,012]) nhưng tỉ lệ thuộc vùng cao hơn +0,092.
+29. **Elo ở history-based ≈ trường hợp riêng của khung phương pháp.** Elo dự đoán ngang Rasch (AUC 0,851 / 0,743). Chọn câu theo mục tiêu bằng Elo đạt 0,499 (toán) và 0,641 (ECPE). Khung phương pháp với w = 0,6 thấp hơn trên dữ liệu toán (−0,018), với w = 1 cao hơn một chút trên cả hai bộ (+0,006 và +0,008, p_Holm < 0,001).
+30. **Elo ở cold-start: tùy dữ liệu.** Dữ liệu toán: RMSE của Elo (0,333) bằng filter và tốt hơn weighted (+0,015 cho weighted). ECPE: Elo kém chính xác hơn rõ (weighted thấp hơn 0,033, p_Holm = 0,007) và lệch âm (−0,098), dù tỉ lệ thuộc vùng nhỉnh hơn (+0,016). Lưu ý: θ tham chiếu là trung bình hậu nghiệm Rasch, có thể thiên vị các chính sách dựa trên hậu nghiệm.
+
+Bản thảo: mục 5.8 (Bảng 10) và 5.9 (Bảng 11) trong `manuscript_en.pdf` và `manuscript_vi.pdf`.
+
 ## Lưu ý khi viết paper
 
 - **Ngân sách tune ở bước 4 chưa đều** (xem bảng Thiết lập). Bước 5 đã tune đều (40 lượt, LogLoss cho cả 4 mô hình); khi so sánh mô hình trong paper, hãy dùng số của bước 5.
@@ -197,7 +220,7 @@ Vùng được dùng cho cả việc chọn câu lẫn việc chấm điểm. C�
 - **Cold-start: quy tắc dừng mặc định không bao giờ kích hoạt** (đã quét ở bước 7). Trong paper, hãy chọn một trong hai cách: (a) mô tả là bài cố định 10 câu, hoặc (b) dùng ngưỡng 0,35–0,40 và báo cáo số câu trung bình.
 - **Khoảng tin cậy 95% của θ quá bảo thủ** (độ phủ 0,99–1,00; độ lệch chuẩn hậu nghiệm khoảng 0,56 trong khi RMSE khoảng 0,35 ở 10 câu). Có hai nguyên nhân: θ oracle được ước lượng từ cả 30 câu, gồm cả những câu đã hỏi (nên RMSE đo được là "mức đồng thuận với ước lượng từ cả bài", lạc quan hơn sai số thật); và prior N(0, 1) rộng hơn phân phối θ oracle. Cần ghi vào phần Limitations.
 - **Ngân hàng câu hỏi nhỏ (30 câu)** làm giới hạn cả cold-start (bước 7, kết luận 15) lẫn mức trần xếp hạng (S1).
-- **Chỉ có một bộ dữ liệu** (30 câu, không có thứ tự thời gian), và toàn bộ là mô phỏng offline.
+- **Hai bộ dữ liệu** (toán 30 câu và ECPE 28 câu), đều nhỏ, không có thứ tự thời gian; toàn bộ là mô phỏng offline.
 
 ## Tái tạo
 
@@ -215,4 +238,10 @@ bash results/reproduce_followups.sh outputs/$USER outputs/$USER/step5
 # bước 8 (cần bước 5 và cold-start của bước 4), rồi kiểm định thống kê
 bash results/reproduce_step8.sh outputs/$USER outputs/$USER/step5
 python results/make_stats.py outputs/$USER/step5 outputs/$USER/step4/cold_start outputs/$USER/stats_results
+
+# Elo + ECPE (cần bước 4, 5, 6); dữ liệu ECPE theo hướng dẫn trong extra/ecpe_prepare.py
+uv run --no-project --with rdata --with pandas python results/extra/ecpe_prepare.py edmdata/data outputs/$USER/ecpe/data
+python results/extra/elo_ecpe_configs.py outputs/$USER/elo_aeg/configs outputs/$USER/ecpe/configs
+OUT=outputs/$USER bash results/extra/run_elo_ecpe.sh
+python results/extra/elo_ecpe_stats.py outputs/$USER results/stats
 ```

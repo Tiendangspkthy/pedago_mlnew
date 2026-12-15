@@ -1,11 +1,12 @@
 import math
-from typing import Any, Literal, Mapping, Optional, Union, cast
+from typing import Any, Mapping, Optional, cast
 
 import optuna
 import pandas as pd
 
 from pedago_ml.base.ml_model import BaseMLModel
 from pedago_ml.base.tuning import (
+    ModelKey,
     TuningResult,
     get_subconfig,
     merge_params,
@@ -17,18 +18,9 @@ from pedago_ml.edu_theory.zpd import ZPDTheory
 from pedago_ml.ml_models.ncf import NCFModel
 from pedago_ml.utils.config import (
     HistoryBasedPipelineConfig,
-    KnowledgeTracingModelConfig,
     ModelSearchSpaceEntry,
     ModelTuningConfig,
-    NCFModelConfig,
-    RaschJointModelConfig,
-    XGBModelConfig,
 )
-
-ModelConfig = Union[
-    XGBModelConfig, NCFModelConfig, KnowledgeTracingModelConfig, RaschJointModelConfig
-]
-ModelKey = Literal["xgb", "ncf", "knowledge_tracing", "rasch"]
 
 
 def suggest_all(
@@ -171,7 +163,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        choices=("xgb", "ncf", "knowledge_tracing", "rasch"),
+        choices=("xgb", "ncf", "knowledge_tracing", "rasch", "elo"),
         required=True,
     )
     args = parser.parse_args()

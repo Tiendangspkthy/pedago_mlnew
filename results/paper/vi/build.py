@@ -11,7 +11,7 @@ import importlib
 import sys
 from pathlib import Path
 
-from . import back, front, results, robust
+from . import back, front, results, robust, second
 
 # en/ is loaded with importlib so seed-isort-config does not add it to .isort.cfg
 _b, _c = importlib.import_module("en.build"), importlib.import_module("en.common")
@@ -39,6 +39,8 @@ def main() -> None:
     results.self_reference(m, d)
     results.tests(m, d)
     robust.robustness(m, d)
+    second.ecpe_replication(m, d)
+    second.elo_comparison(m, d)
     back.discussion(m)
     back.conclusion(m)
     back.declarations(m)

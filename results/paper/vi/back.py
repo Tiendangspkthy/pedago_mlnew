@@ -22,7 +22,21 @@ def discussion(m: Manuscript) -> None:
         thành phần riêng, độc lập với mô hình, như trong khung phương pháp đề xuất. Khi xác suất
         đã được hiệu chuẩn, thành phần này khôi phục phần lớn mức độ phù hợp sư phạm có thể đạt
         được (CH2), và ở giai đoạn khởi đầu lạnh, điều này đạt được với độ chính xác đo lường chỉ
-        giảm nhẹ (CH3).""",
+        giảm nhẹ (CH3). Cùng xu hướng này xuất hiện trên một bộ dữ liệu thứ hai thuộc lĩnh vực
+        khác và có phân bố độ khó khác (Mục 5.8), cho thấy các kết luận không chỉ đúng với một
+        ngân hàng câu hỏi.""",
+    )
+    m.p(
+        """Phép so sánh với cách chọn câu theo mục tiêu dựa trên Elo (Mục 5.9) làm rõ đóng góp
+        của khung phương pháp. Việc chọn câu hỏi có xác suất trả lời đúng dự đoán gần mục tiêu
+        nhất đã phổ biến trong các hệ thống luyện tập dùng Elo, và với một mô hình dự đoán dạng
+        IRT được hiệu chuẩn tốt cùng <i>w</i> = 1, khung phương pháp gần như trùng với quy tắc
+        này. Vì vậy, đóng góp của khung phương pháp không phải là một quy tắc xếp hạng tốt hơn
+        cho các mô hình như vậy, mà là: (i) cách áp dụng quy tắc này cho mô hình dự đoán bất kỳ,
+        với hiệu chuẩn là bước cần thiết cho các mô hình hiệu chuẩn chưa tốt; (ii) chẩn đoán khởi
+        đầu lạnh với phân phối hậu nghiệm, vững hơn Elo trên bài kiểm tra dễ hơn và hỗ trợ quy
+        tắc dừng; và (iii) quy trình đánh giá cho phép thực hiện các phép so sánh như vậy mà
+        không dựa vào dự đoán của chính mô hình được đánh giá.""",
     )
     m.h("6.2 Hướng dẫn cấu hình", 2)
     m.p("Các phân tích độ nhạy (CH4) dẫn đến những khuyến nghị sau:")
@@ -67,9 +81,11 @@ def discussion(m: Manuscript) -> None:
     m.h("6.5 Hạn chế và hướng nghiên cứu tiếp theo", 2)
     m.bullets(
         [
-            """Nghiên cứu sử dụng một bộ dữ liệu duy nhất với ngân hàng 30 câu hỏi và không có
-            thông tin về trình tự thời gian. Ngân hàng câu hỏi nhỏ làm hạn chế cận trên và giảm
-            lợi ích của ràng buộc ZPD đối với bài kiểm tra dài (Hình A1).""",
+            """Cả hai bộ dữ liệu đều là ma trận trả lời đầy đủ từ các bài kiểm tra có ngân hàng
+            câu hỏi nhỏ (30 và 28 câu) và không có thông tin về trình tự thời gian, chứ không phải
+            nhật ký luyện tập thích ứng. Ngân hàng câu hỏi nhỏ làm hạn chế cận trên và giảm lợi
+            ích của ràng buộc ZPD đối với bài kiểm tra dài (Hình A1); cần kiểm chứng thêm trên
+            nhật ký luyện tập lớn và thưa.""",
             """Đánh giá ngoại tuyến đo mức độ phù hợp của độ khó, không đo kết quả học tập; tác
             động đến việc học cần được kiểm chứng bằng thực nghiệm trực tuyến với người học.""",
             """Mô hình tham chiếu là một mô hình Rasch và có thể thiên lệch có lợi cho mô hình
@@ -113,7 +129,9 @@ def conclusion(m: Manuscript) -> None:
         hạng hướng độ chính xác kém phù hợp về mặt sư phạm hơn chọn ngẫu nhiên; (ii) bước xếp
         hạng lại thu hẹp 50–74% khoảng cách đến cận trên khi xác suất dự đoán đã được hiệu chuẩn;
         và (iii) ở giai đoạn khởi đầu lạnh, ràng buộc ZPD đưa độ khó của câu hỏi về mức mục tiêu
-        với độ chính xác đo lường chỉ giảm nhẹ so với CAT. Khung phương pháp và quy trình đánh
+        với độ chính xác đo lường chỉ giảm nhẹ so với CAT. Các kết quả này được lặp lại trên một
+        bộ dữ liệu công khai thứ hai, và khung phương pháp cho kết quả tương đương cách chọn câu
+        theo tỉ lệ thành công mục tiêu dựa trên Elo, vốn là một trường hợp riêng của nó. Khung phương pháp và quy trình đánh
         giá không phụ thuộc vào mô hình dự đoán và có thể kết hợp với các mô hình người học trong
         tương lai.""",
     )
@@ -192,6 +210,8 @@ def appendices(m: Manuscript, fig_dir: Path, d: Results) -> None:
         các kịch bản <i>make_*.py</i> sinh mọi bảng và hình từ kết quả. Nguồn gốc dữ liệu (kèm mã
         băm SHA-256) và phiên bản mã nguồn của từng bước thực nghiệm được ghi trong
         <i>results/README.md</i>. Các kịch bản trong <i>results/extra/</i> chạy lại các kiểm tra
-        độ vững ở Mục 5.7 và phép so sánh các trọng số sư phạm.""",
+        độ vững ở Mục 5.7 và phép so sánh các trọng số sư phạm; <i>ecpe_prepare.py</i>,
+        <i>elo_ecpe_configs.py</i>, <i>run_elo_ecpe.sh</i> và <i>elo_ecpe_stats.py</i> chạy lại
+        phần lặp lại trên ECPE và các phương pháp đối chứng Elo (Mục 5.8–5.9).""",
     )
     robust.seed_tables(m, d)

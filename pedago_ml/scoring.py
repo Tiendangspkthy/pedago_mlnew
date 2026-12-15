@@ -236,7 +236,8 @@ class ColdStartSelector:
         ``rng`` is only used by strategy="random" (pass one per student).
         """
         scored = self.score_candidates(candidate_df, posterior, asked_history)
-        if self.config.strategy == "adaptive":
+        # "elo": the pipeline re-picks from the scored candidates with the Elo skill
+        if self.config.strategy in ("adaptive", "elo"):
             qid = int(scored.iloc[0][self.item_col])
             return SelectionResult(selected_question_id=qid, scored_candidates=scored)
 

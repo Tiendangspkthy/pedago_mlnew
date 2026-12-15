@@ -55,14 +55,14 @@ def abstract(m: Manuscript) -> None:
         accompanied by an independent evaluation protocol comprising an oracle
         reference model, model-free realized accuracy, a top-k upper bound, normalized gain, and
         student-level paired tests. On responses of 3,850 students to 30 mathematics items, with
-        four predictors tuned under an equal budget (Rasch, XGBoost, a mastery-based knowledge
-        tracing model, and neural collaborative filtering), re-ranking raised the in-band rate from
+        four predictors (Rasch, XGBoost, mastery-based logistic
+        regression, and neural collaborative filtering), re-ranking raised the in-band rate from
         0.05–0.06 to 0.38–0.48, closing 50–74% of the gap between random selection and the upper
         bound (p &lt; .001), provided that probabilities were calibrated. In the cold-start phase,
-        ZPD-weighted selection brought realized accuracy to 0.655 (target 0.65) with
-        ability-estimation error statistically indistinguishable from computerized adaptive
-        testing. Self-referential evaluation reversed the ranking of the predictors. We derive
-        configuration guidelines for the framework.""",
+        ZPD-weighted selection brought realized accuracy to 0.655 (target 0.65) at a small
+        cost in ability-estimation precision relative to computerized adaptive testing (about
+        2–3% in a simulation with known ability). Self-referential evaluation reversed the
+        ranking of the predictors. Configuration guidelines are derived.""",
         [
             "adaptive learning",
             "zone of proximal development",
@@ -96,8 +96,8 @@ def introduction(m: Manuscript) -> None:
         be applied. Second, and less often discussed, is evaluation. When pedagogical fit is
         computed from the predictions of the same model that selected the items, the evaluation is
         <i>self-referential</i> and need not reflect the actual difficulty experienced by the
-        learner. In our experiments, a self-referential metric ranks a knowledge tracing model
-        first among four predictors (0.93), whereas an independent evaluation ranks it last
+        learner. In our experiments, a self-referential metric ranks a mastery-based logistic regression
+        model first among four predictors (0.93), whereas an independent evaluation ranks it last
         (0.29).""",
     )
     m.p(
@@ -168,7 +168,14 @@ def related_work(m: Manuscript) -> None:
         complete with appropriate support, and Flow theory (Csikszentmihalyi, 1990) emphasises the
         balance between challenge and skill. In IRT-based adaptive learning environments, a common
         operationalisation is to select items whose probability of success lies in a target range
-        (Chen et al., 2005; Wauters et al., 2010). Instructional sequencing has also been framed as a
+        (Chen et al., 2005; Wauters et al., 2010). Empirical work favours a moderate rather than
+        a maximal or minimal success rate. In an adaptive mathematics practice environment,
+        higher pre-set success rates led learners to practise more, which was associated with
+        larger gains (Jansen et al., 2013); in an adaptive practice system, easier questions
+        favoured short-term engagement whereas more difficult ones favoured longer-term
+        engagement and learning (Papoušek et al., 2016); and an analysis of gradient-based
+        learning suggests that training is fastest at an error rate of about 15% (Wilson et al.,
+        2019). Instructional sequencing has also been framed as a
         multi-armed bandit (Clement et al., 2015) or reinforcement learning problem (Doroudi et al.,
         2019). We adopt the target-range operationalisation, but isolate it as a component that is
         independent of the predictor and evaluate it with metrics that do not depend on the
@@ -222,6 +229,10 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         student <i>u</i> if <i>p<sub>ui</sub></i> &gt; <i>h</i>, <i>too hard</i> if
         <i>p<sub>ui</sub></i> &lt; <i>l</i>, and <i>in band</i> otherwise. We use a ZPD band of
         [0.55, 0.75] with <i>p</i>* = 0.65 and a Flow band of [0.45, 0.75] with <i>p</i>* = 0.60.
+        These values lie between the success probability of 0.5 targeted by CAT and the higher
+        success rates recommended for practice (Section 2.2); because the evidence does not
+        identify a single optimal value, the band is treated as a design parameter and its
+        effect is analysed in Section 5.4.
         The task is to select <i>k</i> items (<i>k</i> = 2 by default) per student such that they
         fall in the target band. {m.tn('notation')} summarises the notation.""",
     )
@@ -382,7 +393,7 @@ def design(m: Manuscript) -> None:
             [
                 "Predictors",
                 """Rasch 1PL (joint MAP estimation of <i>θ</i> and <i>β</i>); XGBoost (features:
-             smoothed student and item proportions correct, topic, level, category labels); KT
+             smoothed student and item proportions correct, topic, level, category labels); Mastery-LR
              (category-level mastery with Beta smoothing combined in a logistic regression); NCF
              (16-dimensional student and item embeddings, MLP with hidden layers of 64 and 32
              units).""",
@@ -409,16 +420,18 @@ def design(m: Manuscript) -> None:
             ],
             [
                 "Replications",
-                "Five seeds (12–16), varying the data split and the tuning; results are reported as mean ± standard deviation.",
+                """Five replication seeds (12–16) that determine the data split; the model and
+             hyperparameter-search seeds are fixed (Table B1; model-seed variation in Section
+             5.7). Results are reported as mean ± standard deviation.""",
             ],
         ],
         [3.8, 12.8],
     )
     m.p(
-        """The KT model is a deliberately simple mastery-based model inspired by knowledge tracing:
-        per-category mastery is estimated from the training responses and combined with item
+        """Mastery-LR (mastery-based logistic regression) is a deliberately simple model inspired
+        by knowledge tracing: per-category mastery is estimated from the training responses and combined with item
         difficulty in a logistic regression. It is not a Bayesian or deep knowledge tracing model,
-        and conclusions about KT refer to this specification.""",
+        and conclusions about Mastery-LR refer to this specification.""",
     )
     m.h("4.3 Baselines", 2)
     m.p(

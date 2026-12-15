@@ -7,7 +7,7 @@ from .common import Manuscript, Results, ci, mpm, num, pm, pval, sgn
 MODELS = {
     "rasch": "Rasch 1PL",
     "xgb": "XGBoost",
-    "knowledge_tracing": "KT",
+    "knowledge_tracing": "Mastery-LR",
     "ncf": "NCF",
 }
 POLICIES = {
@@ -60,13 +60,13 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
     exp = d.max_auc_change()
     m.p(
         f"""{m.tn('pred')} shows that the four predictors discriminate similarly, with AUC between
-        {num(v(KT, 'none', 'test_ml_auc')['mean'])} (KT) and
+        {num(v(KT, 'none', 'test_ml_auc')['mean'])} (Mastery-LR) and
         {num(v('ncf', 'none', 'test_ml_auc')['mean'])} (NCF); the differences are statistically
         significant but small (0.006–0.020; {m.tn('stats')}). The models differ mainly in
-        calibration. KT has an ECE of {num(v(KT, 'none', 'test_cal_ece')['mean'])} with an
+        calibration. Mastery-LR has an ECE of {num(v(KT, 'none', 'test_cal_ece')['mean'])} with an
         S-shaped reliability curve, indicating that its predictions are compressed towards the
         middle ({m.fn('reliability')}), whereas Rasch and NCF are already well calibrated. Platt
-        scaling reduces the ECE of KT to {num(v(KT, 'platt', 'test_cal_ece')['mean'])} and its log
+        scaling reduces the ECE of Mastery-LR to {num(v(KT, 'platt', 'test_cal_ece')['mean'])} and its log
         loss from {num(v(KT, 'none', 'test_ml_log_loss')['mean'])} to
         {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} without changing the AUC (maximum
         absolute change over 20 runs: {num(exp * 1e9, 1)} × 10<super>−9</super>), as expected from
@@ -78,7 +78,7 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         """Reliability diagrams on the test set, pooled over five replications. The horizontal axis
         is the mean predicted probability in each bin and the vertical axis the observed
         proportion correct; the diagonal denotes perfect calibration and the grey band the ZPD.
-        Platt scaling removes the S-shape of the KT model.""",
+        Platt scaling removes the S-shape of the Mastery-LR model.""",
     )
 
 
@@ -135,7 +135,7 @@ def history(m: Manuscript, d: Results) -> None:
         f"""<b>RQ2: Re-ranking closes most of the gap to the upper bound.</b> With Platt
         calibration, ZPD re-ranking raises the in-band rate to 0.375–0.481. For Rasch, the
         difference from ML-only ranking is {sgn(z['estimate'])} (95% CI {ci(z)}). The normalized
-        gain ranges from 0.505 (KT) to 0.739 (Rasch); that is, re-ranking closes 50–74% of the gap
+        gain ranges from 0.505 (Mastery-LR) to 0.739 (Rasch); that is, re-ranking closes 50–74% of the gap
         between random selection and the upper bound. Realized accuracy falls from about 0.90 to
         0.69–0.71, much closer to the target of 0.65.""",
     )
@@ -149,9 +149,9 @@ def history(m: Manuscript, d: Results) -> None:
     ]
     m.p(
         f"""<b>RQ2: Calibration is a prerequisite.</b> Platt scaling improves re-ranking for poorly
-        calibrated models, by {sgn(k_['estimate'])} (95% CI {ci(k_)}) for KT and
+        calibrated models, by {sgn(k_['estimate'])} (95% CI {ci(k_)}) for Mastery-LR and
         {sgn(x_['estimate'])} for XGBoost, and reduces the between-replication standard deviation
-        of KT about tenfold (from {num(sd[0])} to {num(sd[1])}). For well-calibrated models it
+        of Mastery-LR about tenfold (from {num(sd[0])} to {num(sd[1])}). For well-calibrated models it
         brings no benefit: Rasch is unchanged and NCF decreases slightly ({sgn(n_['estimate'])}).
         Isotonic regression attains the lowest ECE ({m.tn('pred')}) but re-ranks worse than Platt
         scaling (Rasch: {num(d.s5v('rasch', 'isotonic', 'ped_zpd_oracle_in_band_rate')['mean'])}
@@ -166,7 +166,7 @@ def history(m: Manuscript, d: Results) -> None:
     )
     m.p(
         f"""<b>Comparison of predictors.</b> Rasch yields the best re-ranking, exceeding NCF by
-        {sgn(r_n['estimate'])} and KT by {sgn(r_k['estimate'])} (<i>p</i><sub>Holm</sub> &lt; .001),
+        {sgn(r_n['estimate'])} and Mastery-LR by {sgn(r_k['estimate'])} (<i>p</i><sub>Holm</sub> &lt; .001),
         although NCF has the higher AUC. The quality of re-ranking thus depends on the accuracy of
         probability values in the 0.55–0.75 range more than on overall discrimination. Because the
         oracle is itself a Rasch model, this comparison may favour Rasch (Section 6.5); however,
@@ -230,12 +230,14 @@ def cold_start(m: Manuscript, d: Results, fig_dir: Path) -> None:
         ability estimate has a negative bias (−0.089). Adding the ZPD constraint changes the
         difficulty of the administered items substantially: relative to CAT, the weighted mode
         increases the in-band rate by {sgn(w_in['estimate'])} and realized accuracy by
-        {sgn(w_re['estimate'])}, bringing it to 0.655, close to the target of 0.65. Importantly,
-        this does not reduce measurement precision: the RMSE of the weighted mode does not differ
+        {sgn(w_re['estimate'])}, bringing it to 0.655, close to the target of 0.65. On these data,
+        this does not measurably reduce precision: the RMSE of the weighted mode does not differ
         significantly from that of CAT (<i>p</i><sub>Holm</sub> = {num(w_rm['p_holm'], 2)}), and
         the filter mode has a lower RMSE than CAT ({sgn(f_rm['estimate'])};
         <i>p</i><sub>Holm</sub> = {pval(f_rm['p_holm'])}). The bias of both ZPD modes is close to
-        zero.""",
+        zero. Because the reference ability shares responses with the diagnosis, these RMSE values
+        are optimistic; a simulation with known ability (Section 5.7) shows a small precision cost
+        of the ZPD constraint of about 2–3%.""",
     )
     c5 = d.curve[d.curve["n"] == 5].set_index("policy")["rmse_mean"]
     c20 = d.curve[d.curve["n"] == 20].set_index("policy")["rmse_mean"]
@@ -380,6 +382,26 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         prediction metrics do not depend on <i>w</i>, no trade-off arises from increasing <i>w</i>
         in offline evaluation.""",
     )
+    wi = {k: d.wtest(k, "in_band") for k in ("Rasch 1PL", "XGBoost", "KT", "NCF")}
+    wr = {k: d.wtest(k, "realized") for k in wi}
+    est_i = [r["estimate"] for r in wi.values()]
+    est_r = [r["estimate"] for r in wr.values()]
+    acc = [r["mean_w1"] for r in wr.values()]
+    p_max = max(r["p_holm"] for r in [*wi.values(), *wr.values()])
+    m.p(
+        f"""A paired comparison of <i>w</i> = 1 with the default <i>w</i> = 0.6 (Platt
+        scaling, cluster bootstrap and Wilcoxon tests as in Section 4.5, Holm adjustment over
+        the eight comparisons) confirms this for all four predictors: the in-band rate increases
+        by {sgn(min(est_i))} to {sgn(max(est_i))} (Rasch: {sgn(wi['Rasch 1PL']['estimate'])},
+        95% CI {ci(wi['Rasch 1PL'])}), and realized accuracy decreases by
+        {num(-max(est_r))}–{num(-min(est_r))} to {num(min(acc))}–{num(max(acc))}
+        (all <i>p</i><sub>Holm</sub> {'&lt; .001' if p_max < 0.001 else '= ' + pval(p_max)}).
+        The default <i>w</i> = 0.6 was fixed before the experiments and is retained for the
+        main results so that they are not tuned on the test data; the main results therefore
+        understate what the re-ranking layer can achieve. At <i>w</i> = 1 the score depends on
+        the predicted probability only through the band score, so calibration matters even more,
+        and the predictor is still needed to place each item relative to the band.""",
+    )
     m.figure(
         "weight",
         fig_dir / "fig3_weight_tradeoff.png",
@@ -446,7 +468,7 @@ def self_reference(m: Manuscript, d: Results) -> None:
     m.p(
         f"""{m.tn('selfref')} compares the ZPD in-band rate computed from the predictions of the model
         that selected the items (self-referential evaluation) with the rate computed from the
-        independent oracle. The self-referential metric reverses the ranking of the predictors: KT
+        independent oracle. The self-referential metric reverses the ranking of the predictors: Mastery-LR
         ranks first ({num(kt_self)}) under self-referential evaluation but last ({num(kt_ind)})
         under independent evaluation. In the cold-start phase, the self-referential metric almost
         doubles the in-band rate of the ZPD policies, whereas for CAT the bias goes in the opposite
@@ -476,8 +498,16 @@ STATS_ROWS = [
         "in_band",
         "Rasch + Platt: ZPD re-ranking vs. random",
     ),
-    ("ZPD vs ML-only (KT, Platt)", "in_band", "KT + Platt: ZPD re-ranking vs. ML-only"),
-    ("Platt vs uncalibrated, ZPD (KT)", "in_band", "KT: Platt vs. uncalibrated"),
+    (
+        "ZPD vs ML-only (KT, Platt)",
+        "in_band",
+        "Mastery-LR + Platt: ZPD re-ranking vs. ML-only",
+    ),
+    (
+        "Platt vs uncalibrated, ZPD (KT)",
+        "in_band",
+        "Mastery-LR: Platt vs. uncalibrated",
+    ),
     (
         "Platt vs uncalibrated, ZPD (XGBoost)",
         "in_band",

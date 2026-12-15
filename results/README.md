@@ -38,6 +38,9 @@ Thư mục này lưu các **số liệu tổng hợp** dùng để viết paper.
 | `reproduce_step8.sh`, `make_step8.py` | Chạy lại bước 8 (khoảng 53 phút; gồm cả w ∈ {0,25; 0,30; 0,35} của bước 6) và sinh bảng |
 | `stats/tables.md`, `stats/stats.csv` | **Kiểm định thống kê** có ghép cặp, đơn vị là học sinh (66 phép so sánh, hiệu chỉnh Holm) |
 | `make_stats.py` | Sinh `stats/*` từ output của bước 5 và bước 4 (khoảng 4 phút) |
+| `stats/w_comparison.csv` | Kiểm định ghép cặp *w* = 1 so với *w* = 0,6 (Platt, 4 mô hình, tỉ lệ thuộc vùng và tỉ lệ đúng thực tế, Holm trên 8 phép so sánh). Script: `extra/w_stats.py` (đọc `outputs/vantien/step6_tradeoff/platt/w{0.6,1.0}`) |
+| `stats/model_seed_variability.csv` | Độ biến thiên theo seed mô hình (`random_state` 12–16, chia dữ liệu seed 12, XGBoost và NCF, Platt) so với theo seed chia dữ liệu. Script: `extra/seedvar.sh` |
+| `stats/sim_runs.csv`, `sim_summary.csv`, `sim_tests.csv` | Mô phỏng khởi đầu lạnh với năng lực thật đã biết: 5 bộ dữ liệu sinh từ mô hình Rasch (θ, β của oracle làm tham số thật), chạy 5 chiến lược; RMSE so với θ thật và so với θ tham chiếu, tỉ lệ thuộc vùng theo xác suất thật, kiểm định so với CAT (bootstrap theo học sinh, Wilcoxon, Holm trên 6 phép so sánh). Script: `extra/sim_make.py` → `extra/sim_run.sh` → `extra/sim_analyze.py` |
 | **`paper/PLAN.md`** | **Kế hoạch paper: bảng và hình chốt, vị trí từng mục, đóng góp C1–C4, phản hồi góp ý reviewer** |
 | `paper/tables.md`, `paper/tables.tex` | 4 bảng chính T2–T5 (Markdown + LaTeX booktabs) |
 | `paper/figures/` | Các hình chính đặt tên theo paper (Hình 2–5, A1), dạng `.pdf` và `.png` |

@@ -55,15 +55,14 @@ def abstract(m: Manuscript) -> None:
         đoán bất kỳ. Khung phương pháp đi kèm một quy trình đánh giá độc lập gồm mô hình tham
         chiếu (oracle), tỉ lệ trả lời đúng thực tế không phụ thuộc mô hình, cận trên top-k, mức
         cải thiện chuẩn hóa và kiểm định ghép cặp theo từng học sinh. Trên dữ liệu trả lời của
-        3&nbsp;850 học sinh với 30 câu hỏi toán, với bốn mô hình dự đoán được tối ưu cùng ngân
-        sách (Rasch, XGBoost, mô hình truy vết tri thức dựa trên mức thành thạo và lọc cộng tác
-        nơ-ron), bước xếp hạng lại nâng tỉ lệ thuộc vùng từ 0,05–0,06 lên 0,38–0,48, thu hẹp
+        3&nbsp;850 học sinh với 30 câu hỏi toán, với bốn mô hình dự đoán (Rasch, XGBoost, hồi quy
+        logistic dựa trên mức thành thạo và lọc cộng tác nơ-ron), bước xếp hạng lại nâng tỉ lệ thuộc vùng từ 0,05–0,06 lên 0,38–0,48, thu hẹp
         50–74% khoảng cách giữa chọn ngẫu nhiên và cận trên (p &lt; 0,001), với điều kiện xác
         suất dự đoán đã được hiệu chuẩn. Ở giai đoạn khởi đầu lạnh, chế độ trọng số ZPD đưa tỉ
-        lệ trả lời đúng thực tế lên 0,655 (mục tiêu 0,65), trong khi sai số ước lượng năng lực
-        không khác biệt có ý nghĩa thống kê so với trắc nghiệm thích ứng trên máy tính. Đánh giá
-        tự tham chiếu làm đảo ngược thứ hạng của các mô hình dự đoán. Từ các kết quả này, chúng
-        tôi rút ra hướng dẫn cấu hình cho khung phương pháp.""",
+        lệ trả lời đúng thực tế lên 0,655 (mục tiêu 0,65), với độ chính xác ước lượng năng lực
+        chỉ giảm nhẹ so với trắc nghiệm thích ứng trên máy tính (khoảng 2–3% trong mô phỏng với
+        năng lực thật đã biết). Đánh giá tự tham chiếu làm đảo ngược thứ hạng của các mô hình dự
+        đoán. Từ các kết quả này, chúng tôi rút ra hướng dẫn cấu hình cho khung phương pháp.""",
         [
             "học tập thích ứng",
             "vùng phát triển gần nhất",
@@ -100,7 +99,7 @@ def introduction(m: Manuscript) -> None:
         đánh giá. Khi mức độ phù hợp sư phạm được tính từ chính dự đoán của mô hình đã chọn câu
         hỏi, phép đánh giá mang tính <i>tự tham chiếu</i> (self-referential) và không nhất thiết
         phản ánh độ khó thực tế mà người học gặp phải. Trong thực nghiệm của chúng tôi, một chỉ
-        số tự tham chiếu xếp mô hình truy vết tri thức đứng đầu trong bốn mô hình dự đoán
+        số tự tham chiếu xếp mô hình hồi quy logistic dựa trên mức thành thạo đứng đầu trong bốn mô hình dự đoán
         (0,93), trong khi đánh giá độc lập xếp mô hình này đứng cuối (0,29).""",
     )
     m.p(
@@ -175,7 +174,13 @@ def related_work(m: Manuscript) -> None:
         nhấn mạnh sự cân bằng giữa mức độ thử thách và kỹ năng. Trong các môi trường học tập
         thích ứng dựa trên IRT, một cách thao tác hóa phổ biến là chọn những câu hỏi có xác suất
         trả lời đúng nằm trong một khoảng mục tiêu (Chen và cs., 2005; Wauters và cs., 2010).
-        Bài toán sắp xếp trình tự dạy học (instructional sequencing) cũng đã được mô hình hóa
+        Các bằng chứng thực nghiệm ủng hộ một tỉ lệ thành công vừa phải, thay vì cao nhất hay
+        thấp nhất. Trong một môi trường luyện tập toán thích ứng, tỉ lệ thành công đặt trước cao
+        hơn khiến người học luyện tập nhiều hơn, và điều này gắn với mức tiến bộ lớn hơn (Jansen
+        và cs., 2013); trong một hệ thống luyện tập thích ứng, câu hỏi dễ hơn có lợi cho mức độ
+        tham gia ngắn hạn, còn câu hỏi khó hơn có lợi cho mức độ tham gia dài hạn và việc học
+        (Papoušek và cs., 2016); một phân tích lý thuyết về học dựa trên gradient cho thấy việc
+        học nhanh nhất khi tỉ lệ sai khoảng 15% (Wilson và cs., 2019). Bài toán sắp xếp trình tự dạy học (instructional sequencing) cũng đã được mô hình hóa
         như bài toán máy đánh bạc nhiều tay (multi-armed bandit) (Clement và cs., 2015) hoặc bài
         toán học tăng cường (Doroudi và cs., 2019). Chúng tôi sử dụng cách thao tác hóa theo
         khoảng mục tiêu, nhưng tách nó thành một thành phần độc lập với mô hình dự đoán và đánh
@@ -230,7 +235,10 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         <i>i</i> là <i>quá dễ</i> đối với học sinh <i>u</i> nếu <i>p<sub>ui</sub></i> &gt;
         <i>h</i>, <i>quá khó</i> nếu <i>p<sub>ui</sub></i> &lt; <i>l</i>, và <i>thuộc vùng</i>
         trong trường hợp còn lại. Chúng tôi dùng vùng ZPD [0,55; 0,75] với <i>p</i>* = 0,65 và
-        vùng Flow [0,45; 0,75] với <i>p</i>* = 0,60. Nhiệm vụ là chọn <i>k</i> câu hỏi cho mỗi
+        vùng Flow [0,45; 0,75] với <i>p</i>* = 0,60. Các giá trị này nằm giữa xác suất 0,5
+        mà CAT nhắm tới và các tỉ lệ thành công cao hơn được khuyến nghị cho luyện tập (Mục
+        2.2); vì bằng chứng hiện có không xác định một giá trị tối ưu duy nhất, vùng mục tiêu
+        được xem là một tham số thiết kế và ảnh hưởng của nó được phân tích ở Mục 5.4. Nhiệm vụ là chọn <i>k</i> câu hỏi cho mỗi
         học sinh (mặc định <i>k</i> = 2) sao cho các câu hỏi này thuộc vùng mục tiêu.
         {m.tn('notation')} tóm tắt các ký hiệu.""",
     )
@@ -401,7 +409,7 @@ def design(m: Manuscript) -> None:
                 "Mô hình dự đoán",
                 """Rasch 1PL (ước lượng đồng thời <i>θ</i> và <i>β</i> theo cực đại hậu nghiệm –
                 MAP); XGBoost (đặc trưng: tỉ lệ trả lời đúng đã làm trơn của học sinh và câu hỏi,
-                chủ đề, cấp độ, nhãn phân loại); KT (mức thành thạo theo nhãn phân loại, làm trơn
+                chủ đề, cấp độ, nhãn phân loại); Mastery-LR (mức thành thạo theo nhãn phân loại, làm trơn
                 Beta, kết hợp trong hồi quy logistic); NCF (vectơ nhúng 16 chiều cho học sinh và
                 câu hỏi, mạng perceptron nhiều tầng với các tầng ẩn 64 và 32 nơ-ron).""",
             ],
@@ -432,18 +440,21 @@ def design(m: Manuscript) -> None:
             ],
             [
                 "Số lần lặp",
-                "Năm hạt giống ngẫu nhiên (12–16), thay đổi cách chia dữ liệu và quá trình tối "
-                "ưu; kết quả được báo cáo dưới dạng trung bình ± độ lệch chuẩn.",
+                "Năm hạt giống ngẫu nhiên của lần lặp (12–16), quyết định cách chia dữ liệu; "
+                "hạt giống của mô hình và của quá trình tìm siêu tham số được cố định (Bảng B1; "
+                "biến thiên theo hạt giống mô hình ở Mục 5.7). Kết quả được báo cáo dưới dạng "
+                "trung bình ± độ lệch chuẩn.",
             ],
         ],
         [3.8, 12.8],
     )
     m.p(
-        """Mô hình KT là một mô hình đơn giản có chủ đích, dựa trên mức thành thạo và lấy cảm
+        """Mastery-LR (hồi quy logistic dựa trên mức thành thạo – mastery-based logistic
+        regression) là một mô hình đơn giản có chủ đích, lấy cảm
         hứng từ truy vết tri thức: mức thành thạo theo từng nhãn phân loại được ước lượng từ các
         câu trả lời trong tập huấn luyện và được kết hợp với độ khó câu hỏi trong một mô hình
         hồi quy logistic. Đây không phải là mô hình truy vết tri thức Bayes hay truy vết tri thức
-        sâu, và các kết luận về KT chỉ áp dụng cho đặc tả này.""",
+        sâu, và các kết luận về Mastery-LR chỉ áp dụng cho đặc tả này.""",
     )
     _baselines_metrics(m)
 

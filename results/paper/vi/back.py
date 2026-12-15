@@ -3,9 +3,12 @@
 import importlib
 from pathlib import Path
 
+from . import robust
+
 # en/ is loaded with importlib so seed-isort-config does not add it to .isort.cfg
 REFERENCES = importlib.import_module("en.back").REFERENCES
-Manuscript = importlib.import_module("en.common").Manuscript
+_c = importlib.import_module("en.common")
+Manuscript, Results = _c.Manuscript, _c.Results
 
 
 def discussion(m: Manuscript) -> None:
@@ -18,8 +21,8 @@ def discussion(m: Manuscript) -> None:
         không phải ở một mô hình cụ thể. Vì vậy, ràng buộc sư phạm nên được thiết kế thành một
         thành phần riêng, độc lập với mô hình, như trong khung phương pháp đề xuất. Khi xác suất
         đã được hiệu chuẩn, thành phần này khôi phục phần lớn mức độ phù hợp sư phạm có thể đạt
-        được (CH2), và ở giai đoạn khởi đầu lạnh, điều này đạt được mà không làm giảm độ chính
-        xác đo lường (CH3).""",
+        được (CH2), và ở giai đoạn khởi đầu lạnh, điều này đạt được với độ chính xác đo lường chỉ
+        giảm nhẹ (CH3).""",
     )
     m.h("6.2 Hướng dẫn cấu hình", 2)
     m.p("Các phân tích độ nhạy (CH4) dẫn đến những khuyến nghị sau:")
@@ -30,10 +33,12 @@ def discussion(m: Manuscript) -> None:
             với các mô hình đã hiệu chuẩn tốt; tránh dùng hồi quy đơn điệu khi xác suất đã hiệu
             chuẩn được dùng để xếp hạng.""",
             """Dùng trọng số sư phạm <i>w</i> ≥ 0,3, vì bước xếp hạng lại không có tác dụng dưới
-            giá trị này; <i>w</i> trong khoảng 0,6–1 cho tỉ lệ trả lời đúng thực tế gần mục tiêu
-            nhất.""",
+            giá trị này; các giá trị gần 1 cho tỉ lệ thuộc vùng cao nhất và tỉ lệ trả lời đúng
+            thực tế gần mục tiêu nhất (<i>w</i> = 1 tốt hơn có ý nghĩa thống kê so với
+            <i>w</i> = 0,6 ở cả bốn mô hình dự đoán).""",
             """Ở giai đoạn khởi đầu lạnh, nên dùng chế độ trọng số khi ưu tiên độ khó phù hợp,
-            vì chế độ này bám sát mục tiêu nhất mà không làm giảm độ chính xác so với CAT; dùng
+            vì chế độ này bám sát mục tiêu nhất, đổi lại độ chính xác chỉ giảm nhẹ so với CAT
+            (khoảng 2–3% RMSE); dùng
             chế độ lọc khi ưu tiên độ chính xác của ước lượng năng lực.""",
             """Hiệu chỉnh ngưỡng dừng theo ngân hàng câu hỏi; với ngân hàng câu hỏi trong nghiên
             cứu này, ngưỡng 0,35–0,40 là phù hợp.""",
@@ -44,7 +49,7 @@ def discussion(m: Manuscript) -> None:
     m.h("6.3 Đánh giá tự tham chiếu", 2)
     m.p(
         """Chỉ số tự tham chiếu không chỉ phóng đại kết quả mà còn có thể đảo ngược kết luận.
-        Một mô hình hiệu chuẩn kém (KT) dồn xác suất dự đoán vào vùng mục tiêu, nên trông như mô
+        Một mô hình hiệu chuẩn kém (Mastery-LR) dồn xác suất dự đoán vào vùng mục tiêu, nên trông như mô
         hình phù hợp với ZPD nhất, trong khi thực tế lại kém phù hợp nhất. Chúng tôi khuyến nghị
         các nghiên cứu về gợi ý có ràng buộc sư phạm báo cáo ít nhất một chỉ số không phụ thuộc
         mô hình, chẳng hạn tỉ lệ trả lời đúng thực tế, cùng với một mô hình tham chiếu độc
@@ -52,9 +57,10 @@ def discussion(m: Manuscript) -> None:
     )
     m.h("6.4 Mức độ phù hợp sư phạm và độ chính xác đo lường", 2)
     m.p(
-        """Khi xác suất mục tiêu nằm trong khoảng 0,55–0,65, ràng buộc ZPD gần như không làm
-        giảm độ chính xác ước lượng năng lực, và với bài kiểm tra ngắn còn cải thiện độ chính xác
-        do CAT có độ chệch âm. Với mục tiêu cao hơn (câu hỏi dễ hơn), sự đánh đổi trở nên rõ
+        """Khi xác suất mục tiêu nằm trong khoảng 0,55–0,65, ràng buộc ZPD chỉ làm giảm ít độ
+        chính xác ước lượng năng lực: trên dữ liệu thật, khác biệt so với CAT không có ý nghĩa
+        thống kê; trong mô phỏng với năng lực thật đã biết, mức giảm khoảng 2–3% RMSE, nhỏ hơn
+        nhiều so với lợi thế của mọi chiến lược thích ứng so với bộ câu hỏi cố định. Với mục tiêu cao hơn (câu hỏi dễ hơn), sự đánh đổi trở nên rõ
         rệt. Vì vậy, xác suất mục tiêu là một tham số thiết kế cần được lựa chọn theo mục đích
         của từng giai đoạn: chẩn đoán hay luyện tập.""",
     )
@@ -72,17 +78,28 @@ def discussion(m: Manuscript) -> None:
             hai.""",
             """Ở giai đoạn khởi đầu lạnh, năng lực tham chiếu được ước lượng từ toàn bộ câu trả
             lời, bao gồm cả các câu hỏi đã dùng, nên RMSE phản ánh mức độ phù hợp với ước lượng
-            từ toàn bộ bài kiểm tra và mang tính lạc quan. Khoảng khả tín 95% (credible
+            từ toàn bộ bài kiểm tra và mang tính lạc quan; mô phỏng ở Mục 5.7 lượng hóa mức lạc
+            quan này và khẳng định các kết luận chính, nhưng giả định rằng mô hình Rasch đúng.
+            Khoảng khả tín 95% (credible
             interval) của <i>θ</i> mang tính thận trọng (độ bao phủ khoảng 0,99).""",
-            """Mô hình KT là một đặc tả đơn giản dựa trên mức thành thạo, không phải BKT hay
-            truy vết tri thức sâu (DKT); các kết luận về KT chỉ áp dụng cho đặc tả này.""",
+            """Mô hình Mastery-LR là một đặc tả đơn giản dựa trên mức thành thạo, không phải BKT hay
+            truy vết tri thức sâu (DKT); các kết luận về Mastery-LR chỉ áp dụng cho đặc tả này.""",
         ]
     )
     m.p(
         """Các hướng nghiên cứu tiếp theo gồm kiểm chứng trên ngân hàng câu hỏi và bộ dữ liệu
         lớn hơn, có trình tự thời gian; so sánh với các cách tiếp cận ra quyết định tuần tự như
         bài toán máy đánh bạc nhiều tay và học tăng cường; và thực nghiệm trực tuyến đo lường
-        kết quả học tập.""",
+        kết quả học tập. Một hướng khác là xử lý theo cách tiếp cận Bayes đầy đủ cho cả hai giai
+        đoạn. Hiện nay tham số câu hỏi là ước lượng điểm; nếu coi tham số câu hỏi và năng lực
+        học sinh đều là phân phối hậu nghiệm (Fox, 2010), có thể chọn câu hỏi theo xác suất hậu
+        nghiệm để xác suất trả lời đúng nằm trong vùng mục tiêu, thay vì theo một giá trị dự
+        đoán điểm. Biểu diễn học sinh và câu hỏi trong cùng một không gian ẩn, như IRT đa chiều
+        (Reckase, 2009) hoặc IRT biến phân với bộ mã hóa nơ-ron (Wu và cs., 2020), sẽ thay thế
+        chiều năng lực duy nhất và có thể hợp nhất hai giai đoạn khởi đầu lạnh và có dữ liệu
+        lịch sử trong một mô hình; việc mô hình như vậy có cải thiện mức độ phù hợp sư phạm hay
+        không cần được chứng minh cả về mặt hình thức lẫn thực nghiệm bằng quy trình đánh giá đề
+        xuất trong bài.""",
     )
 
 
@@ -96,7 +113,7 @@ def conclusion(m: Manuscript) -> None:
         hạng hướng độ chính xác kém phù hợp về mặt sư phạm hơn chọn ngẫu nhiên; (ii) bước xếp
         hạng lại thu hẹp 50–74% khoảng cách đến cận trên khi xác suất dự đoán đã được hiệu chuẩn;
         và (iii) ở giai đoạn khởi đầu lạnh, ràng buộc ZPD đưa độ khó của câu hỏi về mức mục tiêu
-        mà không làm giảm độ chính xác đo lường so với CAT. Khung phương pháp và quy trình đánh
+        với độ chính xác đo lường chỉ giảm nhẹ so với CAT. Khung phương pháp và quy trình đánh
         giá không phụ thuộc vào mô hình dự đoán và có thể kết hợp với các mô hình người học trong
         tương lai.""",
     )
@@ -157,7 +174,7 @@ def references(m: Manuscript) -> None:
         m.ref(r)
 
 
-def appendices(m: Manuscript, fig_dir: Path) -> None:
+def appendices(m: Manuscript, fig_dir: Path, d: Results) -> None:
     m.appendix()
     m.h("Phụ lục A. Quy tắc dừng")
     m.image(
@@ -174,5 +191,7 @@ def appendices(m: Manuscript, fig_dir: Path) -> None:
         <i>reproduce_followups.sh</i> và <i>reproduce_step8.sh</i> chạy lại toàn bộ thực nghiệm;
         các kịch bản <i>make_*.py</i> sinh mọi bảng và hình từ kết quả. Nguồn gốc dữ liệu (kèm mã
         băm SHA-256) và phiên bản mã nguồn của từng bước thực nghiệm được ghi trong
-        <i>results/README.md</i>.""",
+        <i>results/README.md</i>. Các kịch bản trong <i>results/extra/</i> chạy lại các kiểm tra
+        độ vững ở Mục 5.7 và phép so sánh các trọng số sư phạm.""",
     )
+    robust.seed_tables(m, d)

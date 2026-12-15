@@ -12,7 +12,7 @@ num, pm, pval, sgn = _c.num, _c.pm, _c.pval, _c.sgn
 MODELS = {
     "rasch": "Rasch 1PL",
     "xgb": "XGBoost",
-    "knowledge_tracing": "KT",
+    "knowledge_tracing": "Mastery-LR",
     "ncf": "NCF",
 }
 POLICIES = {
@@ -65,12 +65,12 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
     exp = d.max_auc_change()
     m.p(
         f"""{m.tn('pred')} cho thấy bốn mô hình dự đoán có khả năng phân biệt tương đương, với
-        AUC từ {num(v(KT, 'none', 'test_ml_auc')['mean'])} (KT) đến
+        AUC từ {num(v(KT, 'none', 'test_ml_auc')['mean'])} (Mastery-LR) đến
         {num(v('ncf', 'none', 'test_ml_auc')['mean'])} (NCF); các khác biệt có ý nghĩa thống kê
         nhưng nhỏ (0,006–0,020; {m.tn('stats')}). Các mô hình khác nhau chủ yếu ở mức độ hiệu
-        chuẩn. KT có ECE bằng {num(v(KT, 'none', 'test_cal_ece')['mean'])} với đường cong độ tin
+        chuẩn. Mastery-LR có ECE bằng {num(v(KT, 'none', 'test_cal_ece')['mean'])} với đường cong độ tin
         cậy dạng chữ S, cho thấy xác suất dự đoán bị co về phía giữa ({m.fn('reliability')});
-        trong khi đó Rasch và NCF vốn đã được hiệu chuẩn tốt. Hiệu chuẩn Platt giảm ECE của KT
+        trong khi đó Rasch và NCF vốn đã được hiệu chuẩn tốt. Hiệu chuẩn Platt giảm ECE của Mastery-LR
         xuống {num(v(KT, 'platt', 'test_cal_ece')['mean'])} và log loss từ
         {num(v(KT, 'none', 'test_ml_log_loss')['mean'])} xuống
         {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} mà không làm thay đổi AUC (thay đổi
@@ -83,7 +83,7 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         """Biểu đồ độ tin cậy (reliability diagram) trên tập kiểm tra, gộp năm lần lặp. Trục
         hoành là xác suất dự đoán trung bình trong mỗi khoảng, trục tung là tỉ lệ trả lời đúng
         quan sát; đường chéo biểu thị hiệu chuẩn hoàn hảo, dải màu xám là vùng ZPD. Hiệu chuẩn
-        Platt loại bỏ dạng chữ S của mô hình KT.""",
+        Platt loại bỏ dạng chữ S của mô hình Mastery-LR.""",
     )
 
 
@@ -139,7 +139,7 @@ def history(m: Manuscript, d: Results) -> None:
         f"""<b>CH2: Xếp hạng lại thu hẹp phần lớn khoảng cách đến cận trên.</b> Với hiệu chuẩn
         Platt, xếp hạng lại theo ZPD nâng tỉ lệ thuộc vùng lên 0,375–0,481. Với Rasch, chênh lệch
         so với xếp hạng thuần dự đoán là {sgn(z['estimate'])} (khoảng tin cậy 95%: {ci(z)}).
-        Mức cải thiện chuẩn hóa dao động từ 0,505 (KT) đến 0,739 (Rasch), nghĩa là bước xếp hạng
+        Mức cải thiện chuẩn hóa dao động từ 0,505 (Mastery-LR) đến 0,739 (Rasch), nghĩa là bước xếp hạng
         lại thu hẹp được 50–74% khoảng cách giữa chọn ngẫu nhiên và cận trên. Tỉ lệ trả lời đúng
         thực tế giảm từ khoảng 0,90 xuống 0,69–0,71, gần hơn nhiều với mục tiêu 0,65.""",
     )
@@ -156,8 +156,8 @@ def history(m: Manuscript, d: Results) -> None:
     m.p(
         f"""<b>CH2: Hiệu chuẩn là điều kiện tiên quyết.</b> Hiệu chuẩn Platt cải thiện kết quả
         xếp hạng lại đối với các mô hình hiệu chuẩn kém: {sgn(k_['estimate'])} (khoảng tin cậy
-        95%: {ci(k_)}) với KT và {sgn(x_['estimate'])} với XGBoost, đồng thời giảm độ lệch chuẩn
-        giữa các lần lặp của KT khoảng mười lần (từ {num(sd[0])} xuống {num(sd[1])}). Với các mô
+        95%: {ci(k_)}) với Mastery-LR và {sgn(x_['estimate'])} với XGBoost, đồng thời giảm độ lệch chuẩn
+        giữa các lần lặp của Mastery-LR khoảng mười lần (từ {num(sd[0])} xuống {num(sd[1])}). Với các mô
         hình đã hiệu chuẩn tốt, bước này không mang lại lợi ích: Rasch không thay đổi và NCF giảm
         nhẹ ({sgn(n_['estimate'])}). Hồi quy đơn điệu đạt ECE thấp nhất ({m.tn('pred')}) nhưng
         cho kết quả xếp hạng lại kém hơn hiệu chuẩn Platt (Rasch: {num(iso)} so với
@@ -172,7 +172,7 @@ def history(m: Manuscript, d: Results) -> None:
     )
     m.p(
         f"""<b>So sánh các mô hình dự đoán.</b> Rasch cho kết quả xếp hạng lại tốt nhất, cao hơn
-        NCF {sgn(r_n['estimate'])} và cao hơn KT {sgn(r_k['estimate'])} (<i>p</i><sub>Holm</sub>
+        NCF {sgn(r_n['estimate'])} và cao hơn Mastery-LR {sgn(r_k['estimate'])} (<i>p</i><sub>Holm</sub>
         &lt; 0,001), dù NCF có AUC cao hơn. Như vậy, chất lượng xếp hạng lại phụ thuộc vào độ
         chính xác của giá trị xác suất trong khoảng 0,55–0,75 nhiều hơn là vào khả năng phân
         biệt tổng thể. Vì mô hình tham chiếu cũng là một mô hình Rasch, phép so sánh này có thể
@@ -238,11 +238,13 @@ def cold_start(m: Manuscript, d: Results, fig_dir: Path) -> None:
         (−0,089). Việc bổ sung ràng buộc ZPD thay đổi đáng kể độ khó của các câu hỏi được dùng:
         so với CAT, chế độ trọng số tăng tỉ lệ thuộc vùng thêm {sgn(w_in['estimate'])} và tỉ lệ
         trả lời đúng thực tế thêm {sgn(w_re['estimate'])}, đưa chỉ số này lên 0,655, sát mục tiêu
-        0,65. Điều quan trọng là độ chính xác đo lường không bị giảm: RMSE của chế độ trọng số
+        0,65. Trên dữ liệu này, độ chính xác đo lường không giảm đáng kể: RMSE của chế độ trọng số
         không khác biệt có ý nghĩa so với CAT (<i>p</i><sub>Holm</sub> =
         {num(w_rm['p_holm'], 2)}), và chế độ lọc có RMSE thấp hơn CAT ({sgn(f_rm['estimate'])};
         <i>p</i><sub>Holm</sub> = {pval(f_rm['p_holm'])}). Độ chệch của cả hai chế độ ZPD đều gần
-        bằng 0.""",
+        bằng 0. Vì năng lực tham chiếu dùng chung câu trả lời với quá trình chẩn đoán, các giá
+        trị RMSE này mang tính lạc quan; mô phỏng với năng lực thật đã biết (Mục 5.7) cho thấy
+        ràng buộc ZPD làm giảm nhẹ độ chính xác, khoảng 2–3%.""",
     )
     c5 = d.curve[d.curve["n"] == 5].set_index("policy")["rmse_mean"]
     c20 = d.curve[d.curve["n"] == 20].set_index("policy")["rmse_mean"]
@@ -387,6 +389,27 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         mục tiêu. Vì các chỉ số dự đoán không phụ thuộc vào <i>w</i>, việc tăng <i>w</i> không
         tạo ra sự đánh đổi nào trong đánh giá ngoại tuyến.""",
     )
+    wi = {k: d.wtest(k, "in_band") for k in ("Rasch 1PL", "XGBoost", "KT", "NCF")}
+    wr = {k: d.wtest(k, "realized") for k in wi}
+    est_i = [r["estimate"] for r in wi.values()]
+    est_r = [r["estimate"] for r in wr.values()]
+    acc = [r["mean_w1"] for r in wr.values()]
+    p_max = max(r["p_holm"] for r in [*wi.values(), *wr.values()])
+    m.p(
+        f"""So sánh ghép cặp <i>w</i> = 1 với giá trị mặc định <i>w</i> = 0,6 (hiệu chuẩn
+        Platt; bootstrap theo cụm và kiểm định Wilcoxon như ở Mục 4.5; hiệu chỉnh Holm trên tám
+        phép so sánh) khẳng định điều này với cả bốn mô hình dự đoán: tỉ lệ thuộc vùng tăng thêm
+        {sgn(min(est_i))} đến {sgn(max(est_i))} (Rasch: {sgn(wi['Rasch 1PL']['estimate'])},
+        khoảng tin cậy 95%: {ci(wi['Rasch 1PL'])}), và tỉ lệ trả lời đúng thực tế giảm
+        {num(-max(est_r))}–{num(-min(est_r))}, xuống còn {num(min(acc))}–{num(max(acc))}
+        (tất cả <i>p</i><sub>Holm</sub> {'&lt; 0,001' if p_max < 0.001 else '= ' + pval(p_max)}).
+        Giá trị mặc định <i>w</i> = 0,6 được cố định trước khi tiến hành thực nghiệm và được giữ
+        cho các kết quả chính để tránh tinh chỉnh trên dữ liệu kiểm tra; do đó các kết quả chính
+        đánh giá thấp khả năng của tầng xếp hạng lại. Khi <i>w</i> = 1, điểm số chỉ phụ thuộc
+        vào xác suất dự đoán thông qua điểm phù hợp với vùng, nên việc hiệu chuẩn càng quan
+        trọng, và mô hình dự đoán vẫn cần thiết để xác định vị trí của từng câu hỏi so với
+        vùng.""",
+    )
     sensitivity_table(m, d)  # sau đoạn đầu: tránh tiêu đề mục bị tách khỏi nội dung
     m.figure(
         "weight",
@@ -454,7 +477,7 @@ def self_reference(m: Manuscript, d: Results) -> None:
     m.p(
         f"""{m.tn('selfref')} so sánh tỉ lệ thuộc vùng ZPD tính từ dự đoán của chính mô hình đã
         chọn câu hỏi (đánh giá tự tham chiếu) với tỉ lệ tính bằng mô hình tham chiếu độc lập.
-        Chỉ số tự tham chiếu đảo ngược thứ hạng của các mô hình dự đoán: KT đứng đầu
+        Chỉ số tự tham chiếu đảo ngược thứ hạng của các mô hình dự đoán: Mastery-LR đứng đầu
         ({num(kt_self)}) theo đánh giá tự tham chiếu nhưng đứng cuối ({num(kt_ind)}) theo đánh
         giá độc lập. Ở giai đoạn khởi đầu lạnh, chỉ số tự tham chiếu làm tỉ lệ thuộc vùng của
         các chiến lược ZPD tăng gần gấp đôi, trong khi với CAT, sai lệch theo chiều ngược lại
@@ -487,9 +510,13 @@ STATS_ROWS = [
     (
         "ZPD vs ML-only (KT, Platt)",
         "in_band",
-        "KT + Platt: xếp hạng lại ZPD so với thuần dự đoán",
+        "Mastery-LR + Platt: xếp hạng lại ZPD so với thuần dự đoán",
     ),
-    ("Platt vs uncalibrated, ZPD (KT)", "in_band", "KT: Platt so với không hiệu chuẩn"),
+    (
+        "Platt vs uncalibrated, ZPD (KT)",
+        "in_band",
+        "Mastery-LR: Platt so với không hiệu chuẩn",
+    ),
     (
         "Platt vs uncalibrated, ZPD (XGBoost)",
         "in_band",

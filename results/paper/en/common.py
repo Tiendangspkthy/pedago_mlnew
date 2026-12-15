@@ -75,9 +75,15 @@ class Op:
 class Manuscript:
     """Records the manuscript; numbers tables/figures from fixed keys."""
 
-    def __init__(self, tables: list[str], figures: list[str]):
+    def __init__(
+        self,
+        tables: list[str],
+        figures: list[str],
+        app_tables: dict[str, str] | None = None,
+    ):
         self.ops: list[Op] = []
         self.tables, self.figures = tables, figures
+        self.app_tables = app_tables or {}  # appendix tables: key -> "B1", ...
         self.count = {"table": 0, "fig": 0}
         self.labels = LABELS[LOCALE["lang"]]
 
@@ -85,6 +91,8 @@ class Manuscript:
         self.ops.append(Op(kind, args))
 
     def tn(self, key: str) -> str:
+        if key in self.app_tables:
+            return f"{self.labels['table']} {self.app_tables[key]}"
         return f"{self.labels['table']} {self.tables.index(key) + 1}"
 
     def fn(self, key: str) -> str:
@@ -118,8 +126,9 @@ class Manuscript:
         self._add("eq", text=" ".join(text.split()), number=str(number), tex=tex)
 
     def table(self, key, caption, header, rows, widths, left_cols: int = 1) -> None:
-        self.count["table"] += 1
-        assert self.count["table"] == self.tables.index(key) + 1, key
+        if key not in self.app_tables:
+            self.count["table"] += 1
+            assert self.count["table"] == self.tables.index(key) + 1, key
         assert abs(sum(widths) - WIDTH_CM) < 0.05, (key, sum(widths))
         self._add(
             "table",
@@ -170,6 +179,31 @@ class Results:
         self.s8 = pd.read_csv(res / "step8" / "summary_step8.csv")
         self.curve = pd.read_csv(res / "step7" / "curve_step7.csv")
         self.stop = pd.read_csv(res / "step7" / "stopping_step7.csv")
+        self.wcmp = pd.read_csv(res / "stats" / "w_comparison.csv")
+        self.seedvar = pd.read_csv(res / "stats" / "model_seed_variability.csv")
+        self.sim = pd.read_csv(res / "stats" / "sim_summary.csv").set_index("policy")
+        self.simt = pd.read_csv(res / "stats" / "sim_tests.csv")
+
+    def wtest(self, model: str, metric: str) -> pd.Series:
+        w = self.wcmp
+        r = w[
+            (w["comparison"] == f"ZPD w=1 vs w=0.6 ({model}, Platt)")
+            & (w["metric"] == metric)
+        ]
+        assert len(r) == 1, (model, metric)
+        return r.iloc[0]
+
+    def sim_test(self, policy: str, metric: str) -> pd.Series:
+        t = self.simt
+        r = t[(t["comparison"] == f"{policy} vs cat") & (t["metric"] == metric)]
+        assert len(r) == 1, (policy, metric)
+        return r.iloc[0]
+
+    def sv(self, model: str, metric: str) -> pd.Series:
+        s = self.seedvar
+        r = s[(s["model"] == model) & (s["metric"] == metric)]
+        assert len(r) == 1, (model, metric)
+        return r.iloc[0]
 
     def s5v(self, model: str, cal: str, metric: str) -> pd.Series:
         s5 = self.s5
@@ -192,6 +226,8 @@ class Results:
         return x[metric]
 
     def st(self, comparison: str, metric: str) -> pd.Series:
+        # stats.csv still names the mastery model "KT" (its display name is Mastery-LR)
+        comparison = comparison.replace("Mastery-LR", "KT")
         s = self.stats
         r = s[(s["comparison"] == comparison) & (s["metric"] == metric)]
         assert len(r) == 1, (comparison, metric)

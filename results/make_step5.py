@@ -21,7 +21,7 @@ SEEDS = [12, 13, 14, 15, 16]
 MODELS = {
     "rasch": "Rasch 1PL",
     "xgb": "XGBoost",
-    "knowledge_tracing": "KT",
+    "knowledge_tracing": "Mastery-LR",
     "ncf": "NCF",
 }
 CALS = {"none": "Uncalibrated", "platt": "Platt", "isotonic": "Isotonic"}

@@ -19,7 +19,7 @@
 \affil*[1]{[Department], [Institution], [City], [Country]}
 \affil[2]{[Department], [Institution], [City], [Country]}
 
-\abstract{Adaptive practice systems typically select the next question by ranking items on the probability of a correct response predicted by a machine-learning model. We show that, when evaluated against an independent reference model, this accuracy-oriented ranking favours items that are too easy: 92--94\% of the recommended items lie above the upper bound of the Zone of Proximal Development (ZPD), and pedagogical fit is lower than that of random selection. We propose a model-agnostic, two-phase framework for pedagogically constrained question selection. In the cold-start phase, a new learner's ability is diagnosed with a Rasch model and a Bayesian grid posterior, and items are selected by Fisher information under a ZPD constraint. In the history-based phase, a ZPD/Flow re-ranking layer is applied to the calibrated predictions of any model. It is accompanied by an independent evaluation protocol comprising an oracle reference model, model-free realized accuracy, a top-k upper bound, normalized gain, and student-level paired tests. On responses of 3,850 students to 30 mathematics items, with four predictors tuned under an equal budget (Rasch, XGBoost, a mastery-based knowledge tracing model, and neural collaborative filtering), re-ranking raised the in-band rate from 0.05--0.06 to 0.38--0.48, closing 50--74\% of the gap between random selection and the upper bound (p $<$ .001), provided that probabilities were calibrated. In the cold-start phase, ZPD-weighted selection brought realized accuracy to 0.655 (target 0.65) with ability-estimation error statistically indistinguishable from computerized adaptive testing. Self-referential evaluation reversed the ranking of the predictors. We derive configuration guidelines for the framework.}
+\abstract{Adaptive practice systems typically select the next question by ranking items on the probability of a correct response predicted by a machine-learning model. We show that, when evaluated against an independent reference model, this accuracy-oriented ranking favours items that are too easy: 92--94\% of the recommended items lie above the upper bound of the Zone of Proximal Development (ZPD), and pedagogical fit is lower than that of random selection. We propose a model-agnostic, two-phase framework for pedagogically constrained question selection. In the cold-start phase, a new learner's ability is diagnosed with a Rasch model and a Bayesian grid posterior, and items are selected by Fisher information under a ZPD constraint. In the history-based phase, a ZPD/Flow re-ranking layer is applied to the calibrated predictions of any model. It is accompanied by an independent evaluation protocol comprising an oracle reference model, model-free realized accuracy, a top-k upper bound, normalized gain, and student-level paired tests. On responses of 3,850 students to 30 mathematics items, with four predictors (Rasch, XGBoost, mastery-based logistic regression, and neural collaborative filtering), re-ranking raised the in-band rate from 0.05--0.06 to 0.38--0.48, closing 50--74\% of the gap between random selection and the upper bound (p $<$ .001), provided that probabilities were calibrated. In the cold-start phase, ZPD-weighted selection brought realized accuracy to 0.655 (target 0.65) at a small cost in ability-estimation precision relative to computerized adaptive testing (about 2--3\% in a simulation with known ability). Self-referential evaluation reversed the ranking of the predictors. Configuration guidelines are derived.}
 
 \keywords{adaptive learning, zone of proximal development, item response theory, computerized adaptive testing, probability calibration, offline evaluation}
 
@@ -29,7 +29,7 @@
 
 Adaptive practice systems decide which question a learner should attempt next. A common approach, inherited from recommender systems, is to train a model that predicts the probability of a correct response, ranging from item response theory (IRT) models (Lord, 1980; Rasch, 1960) and knowledge tracing (Corbett \& Anderson, 1994; Piech et al., 2015) to neural recommenders such as neural collaborative filtering (NCF; He et al., 2017), and then to rank candidate items by this probability (Manouselis et al., 2011; Pel\'anek, 2017). However, the item with the highest probability of success is also the easiest one for that learner. The Zone of Proximal Development (ZPD; Vygotsky, 1978) and Flow theory (Csikszentmihalyi, 1990) suggest that learning is most productive when the challenge matches the learner's ability: tasks should be neither so easy that they bore the learner nor so hard that they discourage. The objective of the prediction task (accuracy) and the pedagogical objective (appropriate difficulty) therefore differ.
 
-Two further difficulties arise in practice. First, a new learner has no interaction history (the cold-start problem; Schein et al., 2002), so history-based predictors cannot be applied. Second, and less often discussed, is evaluation. When pedagogical fit is computed from the predictions of the same model that selected the items, the evaluation is \textit{self-referential} and need not reflect the actual difficulty experienced by the learner. In our experiments, a self-referential metric ranks a knowledge tracing model first among four predictors (0.93), whereas an independent evaluation ranks it last (0.29).
+Two further difficulties arise in practice. First, a new learner has no interaction history (the cold-start problem; Schein et al., 2002), so history-based predictors cannot be applied. Second, and less often discussed, is evaluation. When pedagogical fit is computed from the predictions of the same model that selected the items, the evaluation is \textit{self-referential} and need not reflect the actual difficulty experienced by the learner. In our experiments, a self-referential metric ranks a mastery-based logistic regression model first among four predictors (0.93), whereas an independent evaluation ranks it last (0.29).
 
 This study does not propose a new predictive model. Its contribution is methodological: a framework and an evaluation protocol for pedagogically constrained question selection. The study is organised around four research questions:
 
@@ -59,7 +59,7 @@ Predicting whether a learner will answer an item correctly is a central task of 
 
 \subsection{ZPD, Flow, and instructional sequencing}
 
-The ZPD (Vygotsky, 1978) describes tasks that a learner cannot yet complete alone but can complete with appropriate support, and Flow theory (Csikszentmihalyi, 1990) emphasises the balance between challenge and skill. In IRT-based adaptive learning environments, a common operationalisation is to select items whose probability of success lies in a target range (Chen et al., 2005; Wauters et al., 2010). Instructional sequencing has also been framed as a multi-armed bandit (Clement et al., 2015) or reinforcement learning problem (Doroudi et al., 2019). We adopt the target-range operationalisation, but isolate it as a component that is independent of the predictor and evaluate it with metrics that do not depend on the evaluated model.
+The ZPD (Vygotsky, 1978) describes tasks that a learner cannot yet complete alone but can complete with appropriate support, and Flow theory (Csikszentmihalyi, 1990) emphasises the balance between challenge and skill. In IRT-based adaptive learning environments, a common operationalisation is to select items whose probability of success lies in a target range (Chen et al., 2005; Wauters et al., 2010). Empirical work favours a moderate rather than a maximal or minimal success rate. In an adaptive mathematics practice environment, higher pre-set success rates led learners to practise more, which was associated with larger gains (Jansen et al., 2013); in an adaptive practice system, easier questions favoured short-term engagement whereas more difficult ones favoured longer-term engagement and learning (Papou\v{s}ek et al., 2016); and an analysis of gradient-based learning suggests that training is fastest at an error rate of about 15\% (Wilson et al., 2019). Instructional sequencing has also been framed as a multi-armed bandit (Clement et al., 2015) or reinforcement learning problem (Doroudi et al., 2019). We adopt the target-range operationalisation, but isolate it as a component that is independent of the predictor and evaluate it with metrics that do not depend on the evaluated model.
 
 \subsection{Computerized adaptive testing and cold start}
 
@@ -81,7 +81,7 @@ Fig. 1 gives an overview. Both phases share a learner-relative definition of dif
 
 \subsection{Problem definition and learner-relative difficulty}
 
-Let \textit{u} denote a student, \textit{i} an item, and \textit{y\textsubscript{ui}} $\in$ \{0, 1\} the scored response. A predictive model provides \textit{$\hat{p}$\textsubscript{ui}} = P(\textit{y\textsubscript{ui}} = 1). Instead of assigning each item a fixed difficulty, we define difficulty relative to the learner through \textit{p\textsubscript{ui}}. Given a target band [\textit{l}, \textit{h}] and a target probability \textit{p}* $\in$ [\textit{l}, \textit{h}], item \textit{i} is \textit{too easy} for student \textit{u} if \textit{p\textsubscript{ui}} $>$ \textit{h}, \textit{too hard} if \textit{p\textsubscript{ui}} $<$ \textit{l}, and \textit{in band} otherwise. We use a ZPD band of [0.55, 0.75] with \textit{p}* = 0.65 and a Flow band of [0.45, 0.75] with \textit{p}* = 0.60. The task is to select \textit{k} items (\textit{k} = 2 by default) per student such that they fall in the target band. Table 1 summarises the notation.
+Let \textit{u} denote a student, \textit{i} an item, and \textit{y\textsubscript{ui}} $\in$ \{0, 1\} the scored response. A predictive model provides \textit{$\hat{p}$\textsubscript{ui}} = P(\textit{y\textsubscript{ui}} = 1). Instead of assigning each item a fixed difficulty, we define difficulty relative to the learner through \textit{p\textsubscript{ui}}. Given a target band [\textit{l}, \textit{h}] and a target probability \textit{p}* $\in$ [\textit{l}, \textit{h}], item \textit{i} is \textit{too easy} for student \textit{u} if \textit{p\textsubscript{ui}} $>$ \textit{h}, \textit{too hard} if \textit{p\textsubscript{ui}} $<$ \textit{l}, and \textit{in band} otherwise. We use a ZPD band of [0.55, 0.75] with \textit{p}* = 0.65 and a Flow band of [0.45, 0.75] with \textit{p}* = 0.60. These values lie between the success probability of 0.5 targeted by CAT and the higher success rates recommended for practice (Section 2.2); because the evidence does not identify a single optimal value, the band is treated as a design parameter and its effect is analysed in Section 5.4. The task is to select \textit{k} items (\textit{k} = 2 by default) per student such that they fall in the target band. Table 1 summarises the notation.
 
 \begin{table}[htbp]
 \caption{Notation.}
@@ -169,7 +169,7 @@ The dataset contains the scored responses of 3,850 students to the same 30 mathe
              6 for validation, and 9 for testing; 2 items are recommended among the 9 test items.
              Sensitivity analysis with 70/20/10 (21/5/4 items after rounding). \\
 {}Predictors & Rasch 1PL (joint MAP estimation of \textit{$\theta$} and \textit{$\beta$}); XGBoost (features:
-             smoothed student and item proportions correct, topic, level, category labels); KT
+             smoothed student and item proportions correct, topic, level, category labels); Mastery-LR
              (category-level mastery with Beta smoothing combined in a logistic regression); NCF
              (16-dimensional student and item embeddings, MLP with hidden layers of 64 and 32
              units). \\
@@ -178,12 +178,14 @@ The dataset contains the scored responses of 3,850 students to the same 30 mathe
 {}Re-ranking & ZPD [0.55, 0.75], \textit{p}* = 0.65, \textit{w} = 0.6; Flow [0.45, 0.75], \textit{p}* = 0.60, \textit{w} = 0.5. \\
 {}Cold start & 80\% of students for item calibration, 20\% (770 students) for evaluation; at most 10 items. \\
 {}Oracle reference model & Rasch 1PL fitted on all 3,850 $\times$ 30 responses; used for evaluation only. \\
-{}Replications & Five seeds (12--16), varying the data split and the tuning; results are reported as mean $\pm$ standard deviation. \\
+{}Replications & Five replication seeds (12--16) that determine the data split; the model and
+             hyperparameter-search seeds are fixed (Table B1; model-seed variation in Section
+             5.7). Results are reported as mean $\pm$ standard deviation. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The KT model is a deliberately simple mastery-based model inspired by knowledge tracing: per-category mastery is estimated from the training responses and combined with item difficulty in a logistic regression. It is not a Bayesian or deep knowledge tracing model, and conclusions about KT refer to this specification.
+Mastery-LR (mastery-based logistic regression) is a deliberately simple model inspired by knowledge tracing: per-category mastery is estimated from the training responses and combined with item difficulty in a logistic regression. It is not a Bayesian or deep knowledge tracing model, and conclusions about Mastery-LR refer to this specification.
 
 \subsection{Baselines}
 
@@ -228,18 +230,18 @@ The student is the unit of analysis. For each pair of methods A and B, the estim
 \midrule
 {}Rasch 1PL & 0.851 $\pm$ 0.002 & 0.472 $\rightarrow$ 0.472 & 0.020 & 0.020 & 0.009 & 0.154 $\pm$ 0.001 \\
 {}XGBoost & 0.845 $\pm$ 0.001 & 0.481 $\rightarrow$ 0.479 & 0.026 & 0.013 & 0.008 & 0.157 $\pm$ 0.001 \\
-{}KT & 0.837 $\pm$ 0.001 & 0.542 $\rightarrow$ 0.492 & 0.120 & 0.021 & 0.008 & 0.161 $\pm$ 0.001 \\
+{}Mastery-LR & 0.837 $\pm$ 0.001 & 0.542 $\rightarrow$ 0.492 & 0.120 & 0.021 & 0.008 & 0.161 $\pm$ 0.001 \\
 {}NCF & 0.857 $\pm$ 0.002 & 0.461 $\rightarrow$ 0.460 & 0.011 & 0.008 & 0.008 & 0.151 $\pm$ 0.001 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table 3 shows that the four predictors discriminate similarly, with AUC between 0.837 (KT) and 0.857 (NCF); the differences are statistically significant but small (0.006--0.020; Table 8). The models differ mainly in calibration. KT has an ECE of 0.120 with an S-shaped reliability curve, indicating that its predictions are compressed towards the middle (Fig. 2), whereas Rasch and NCF are already well calibrated. Platt scaling reduces the ECE of KT to 0.021 and its log loss from 0.542 to 0.492 without changing the AUC (maximum absolute change over 20 runs: 1.7 $\times$ 10\textsuperscript{$-$9}), as expected from an order-preserving transformation.
+Table 3 shows that the four predictors discriminate similarly, with AUC between 0.837 (Mastery-LR) and 0.857 (NCF); the differences are statistically significant but small (0.006--0.020; Table 8). The models differ mainly in calibration. Mastery-LR has an ECE of 0.120 with an S-shaped reliability curve, indicating that its predictions are compressed towards the middle (Fig. 2), whereas Rasch and NCF are already well calibrated. Platt scaling reduces the ECE of Mastery-LR to 0.021 and its log loss from 0.542 to 0.492 without changing the AUC (maximum absolute change over 20 runs: 1.7 $\times$ 10\textsuperscript{$-$9}), as expected from an order-preserving transformation.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=1.00\textwidth]{figures/fig2_reliability.pdf}
-\caption{Reliability diagrams on the test set, pooled over five replications. The horizontal axis is the mean predicted probability in each bin and the vertical axis the observed proportion correct; the diagonal denotes perfect calibration and the grey band the ZPD. Platt scaling removes the S-shape of the KT model.}
+\caption{Reliability diagrams on the test set, pooled over five replications. The horizontal axis is the mean predicted probability in each bin and the vertical axis the observed proportion correct; the diagonal denotes perfect calibration and the grey band the ZPD. Platt scaling removes the S-shape of the Mastery-LR model.}
 \end{figure}
 
 \subsection{Accuracy-oriented ranking and ZPD re-ranking (RQ1, RQ2)}
@@ -253,7 +255,7 @@ Table 3 shows that the four predictors discriminate similarly, with AUC between 
 \midrule
 {}Rasch 1PL & 0.047 $\pm$ 0.001 & 0.147 $\pm$ 0.002 & 0.481 $\pm$ 0.004 & 0.481 $\pm$ 0.007 & 0.499 $\pm$ 0.006 & 0.739 $\pm$ 0.010 & 0.692 $\pm$ 0.008 \\
 {}XGBoost & 0.059 $\pm$ 0.003 & 0.147 $\pm$ 0.002 & 0.398 $\pm$ 0.010 & 0.424 $\pm$ 0.014$^{\dagger}$ & 0.439 $\pm$ 0.015 & 0.613 $\pm$ 0.024 & 0.709 $\pm$ 0.009 \\
-{}KT & 0.060 $\pm$ 0.006 & 0.147 $\pm$ 0.002 & 0.288 $\pm$ 0.111 & 0.375 $\pm$ 0.011$^{\dagger}$ & 0.390 $\pm$ 0.011 & 0.505 $\pm$ 0.022 & 0.687 $\pm$ 0.008 \\
+{}Mastery-LR & 0.060 $\pm$ 0.006 & 0.147 $\pm$ 0.002 & 0.288 $\pm$ 0.111 & 0.375 $\pm$ 0.011$^{\dagger}$ & 0.390 $\pm$ 0.011 & 0.505 $\pm$ 0.022 & 0.687 $\pm$ 0.008 \\
 {}NCF & 0.047 $\pm$ 0.001 & 0.147 $\pm$ 0.002 & 0.445 $\pm$ 0.008 & 0.432 $\pm$ 0.007$^{\dagger}$ & 0.456 $\pm$ 0.008 & 0.631 $\pm$ 0.012 & 0.714 $\pm$ 0.007 \\
 \bottomrule
 \end{tabular}
@@ -261,11 +263,11 @@ Table 3 shows that the four predictors discriminate similarly, with AUC between 
 
 \textbf{RQ1: Accuracy-oriented ranking is less appropriate than random selection.} When items are ranked by predicted probability alone, only 4.7--6.0\% of the recommended items fall in the ZPD band, compared with 14.7\% under random selection, and the normalized gain is negative ($-$0.22 for Rasch). Between 92\% and 94\% of the recommended items are too easy, and the realized accuracy on them is about 0.90 (Table 4; Table 6, row \textit{w} = 0).
 
-\textbf{RQ2: Re-ranking closes most of the gap to the upper bound.} With Platt calibration, ZPD re-ranking raises the in-band rate to 0.375--0.481. For Rasch, the difference from ML-only ranking is +0.434 (95\% CI [0.427, 0.440]). The normalized gain ranges from 0.505 (KT) to 0.739 (Rasch); that is, re-ranking closes 50--74\% of the gap between random selection and the upper bound. Realized accuracy falls from about 0.90 to 0.69--0.71, much closer to the target of 0.65.
+\textbf{RQ2: Re-ranking closes most of the gap to the upper bound.} With Platt calibration, ZPD re-ranking raises the in-band rate to 0.375--0.481. For Rasch, the difference from ML-only ranking is +0.434 (95\% CI [0.427, 0.440]). The normalized gain ranges from 0.505 (Mastery-LR) to 0.739 (Rasch); that is, re-ranking closes 50--74\% of the gap between random selection and the upper bound. Realized accuracy falls from about 0.90 to 0.69--0.71, much closer to the target of 0.65.
 
-\textbf{RQ2: Calibration is a prerequisite.} Platt scaling improves re-ranking for poorly calibrated models, by +0.088 (95\% CI [0.083, 0.092]) for KT and +0.026 for XGBoost, and reduces the between-replication standard deviation of KT about tenfold (from 0.111 to 0.011). For well-calibrated models it brings no benefit: Rasch is unchanged and NCF decreases slightly ($-$0.012). Isotonic regression attains the lowest ECE (Table 3) but re-ranks worse than Platt scaling (Rasch: 0.450 vs. 0.481). Isotonic regression is a step function: for Rasch (seed 12) it yields only 114 distinct probabilities over 34,650 student--item pairs, so on average 21.7\% of a student's candidates are tied and their order carries no information. A low ECE is therefore not sufficient; the calibration map must also be strictly order-preserving.
+\textbf{RQ2: Calibration is a prerequisite.} Platt scaling improves re-ranking for poorly calibrated models, by +0.088 (95\% CI [0.083, 0.092]) for Mastery-LR and +0.026 for XGBoost, and reduces the between-replication standard deviation of Mastery-LR about tenfold (from 0.111 to 0.011). For well-calibrated models it brings no benefit: Rasch is unchanged and NCF decreases slightly ($-$0.012). Isotonic regression attains the lowest ECE (Table 3) but re-ranks worse than Platt scaling (Rasch: 0.450 vs. 0.481). Isotonic regression is a step function: for Rasch (seed 12) it yields only 114 distinct probabilities over 34,650 student--item pairs, so on average 21.7\% of a student's candidates are tied and their order carries no information. A low ECE is therefore not sufficient; the calibration map must also be strictly order-preserving.
 
-\textbf{Comparison of predictors.} Rasch yields the best re-ranking, exceeding NCF by +0.049 and KT by +0.105 (\textit{p}\textsubscript{Holm} $<$ .001), although NCF has the higher AUC. The quality of re-ranking thus depends on the accuracy of probability values in the 0.55--0.75 range more than on overall discrimination. Because the oracle is itself a Rasch model, this comparison may favour Rasch (Section 6.5); however, the model-free realized accuracy shows the same pattern.
+\textbf{Comparison of predictors.} Rasch yields the best re-ranking, exceeding NCF by +0.049 and Mastery-LR by +0.105 (\textit{p}\textsubscript{Holm} $<$ .001), although NCF has the higher AUC. The quality of re-ranking thus depends on the accuracy of probability values in the 0.55--0.75 range more than on overall discrimination. Because the oracle is itself a Rasch model, this comparison may favour Rasch (Section 6.5); however, the model-free realized accuracy shows the same pattern.
 
 \subsection{Cold-start diagnosis (RQ3)}
 
@@ -285,7 +287,7 @@ Table 3 shows that the four predictors discriminate similarly, with AUC between 
 \end{tabular}
 \end{table}
 
-Table 5 shows that adaptive policies estimate ability more precisely than non-adaptive ones (CAT vs. fixed form: $\Delta$RMSE = $-$0.044; vs. random: $-$0.078; both \textit{p}\textsubscript{Holm} $<$ .05). Because CAT selects items with a success probability near 0.5, students answer only 49\% of them correctly, and the ability estimate has a negative bias ($-$0.089). Adding the ZPD constraint changes the difficulty of the administered items substantially: relative to CAT, the weighted mode increases the in-band rate by +0.085 and realized accuracy by +0.165, bringing it to 0.655, close to the target of 0.65. Importantly, this does not reduce measurement precision: the RMSE of the weighted mode does not differ significantly from that of CAT (\textit{p}\textsubscript{Holm} = 0.12), and the filter mode has a lower RMSE than CAT ($-$0.027; \textit{p}\textsubscript{Holm} = .007). The bias of both ZPD modes is close to zero.
+Table 5 shows that adaptive policies estimate ability more precisely than non-adaptive ones (CAT vs. fixed form: $\Delta$RMSE = $-$0.044; vs. random: $-$0.078; both \textit{p}\textsubscript{Holm} $<$ .05). Because CAT selects items with a success probability near 0.5, students answer only 49\% of them correctly, and the ability estimate has a negative bias ($-$0.089). Adding the ZPD constraint changes the difficulty of the administered items substantially: relative to CAT, the weighted mode increases the in-band rate by +0.085 and realized accuracy by +0.165, bringing it to 0.655, close to the target of 0.65. On these data, this does not measurably reduce precision: the RMSE of the weighted mode does not differ significantly from that of CAT (\textit{p}\textsubscript{Holm} = 0.12), and the filter mode has a lower RMSE than CAT ($-$0.027; \textit{p}\textsubscript{Holm} = .007). The bias of both ZPD modes is close to zero. Because the reference ability shares responses with the diagnosis, these RMSE values are optimistic; a simulation with known ability (Section 5.7) shows a small precision cost of the ZPD constraint of about 2--3\%.
 
 Fig. 3 extends the analysis to 20 items. For short tests, the ZPD policies estimate \textit{$\theta$} more precisely than CAT (RMSE after 5 items: filter 0.463, weighted 0.472, CAT 0.511, fixed form 0.529, random 0.566). The adaptive policies converge after about 16 items; at 20 items CAT is slightly more precise (0.182 vs. 0.188--0.194), by which point all three policies have used two thirds of the item bank.
 
@@ -324,6 +326,8 @@ Fig. 3 extends the analysis to 20 items. For short tests, the ZPD policies estim
 
 \textbf{Pedagogical weight \textit{w}.} The effect of re-ranking appears after a sharp transition between \textit{w} = 0.25 and \textit{w} = 0.30 (Table 6, Fig. 4). Below it, the ranking coincides with ML-only ranking; above it, the in-band rate rises steeply. This is because the band score of an easy item is not zero but decreases within the tolerance \textit{$\tau$}, so an easy item (\textit{p} $\approx$ 0.95) still outscores an item at the centre of the band until \textit{w} is large enough. Above the transition, increasing \textit{w} monotonically improves both the in-band rate and the proximity to the target; at \textit{w} = 1 the realized accuracy for Rasch is 0.646, almost exactly on target. Since the prediction metrics do not depend on \textit{w}, no trade-off arises from increasing \textit{w} in offline evaluation.
 
+A paired comparison of \textit{w} = 1 with the default \textit{w} = 0.6 (Platt scaling, cluster bootstrap and Wilcoxon tests as in Section 4.5, Holm adjustment over the eight comparisons) confirms this for all four predictors: the in-band rate increases by +0.021 to +0.037 (Rasch: +0.024, 95\% CI [0.021, 0.026]), and realized accuracy decreases by 0.044--0.049 to 0.642--0.665 (all \textit{p}\textsubscript{Holm} $<$ .001). The default \textit{w} = 0.6 was fixed before the experiments and is retained for the main results so that they are not tuned on the test data; the main results therefore understate what the re-ranking layer can achieve. At \textit{w} = 1 the score depends on the predicted probability only through the band score, so calibration matters even more, and the predictor is still needed to place each item relative to the band.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=1.00\textwidth]{figures/fig3_weight_tradeoff.pdf}
@@ -342,7 +346,7 @@ Fig. 3 extends the analysis to 20 items. For short tests, the ZPD policies estim
 
 \subsection{Self-referential versus independent evaluation}
 
-Table 7 compares the ZPD in-band rate computed from the predictions of the model that selected the items (self-referential evaluation) with the rate computed from the independent oracle. The self-referential metric reverses the ranking of the predictors: KT ranks first (0.927) under self-referential evaluation but last (0.288) under independent evaluation. In the cold-start phase, the self-referential metric almost doubles the in-band rate of the ZPD policies, whereas for CAT the bias goes in the opposite direction (0.197 vs. 0.381). All results in this paper are therefore reported under independent evaluation.
+Table 7 compares the ZPD in-band rate computed from the predictions of the model that selected the items (self-referential evaluation) with the rate computed from the independent oracle. The self-referential metric reverses the ranking of the predictors: Mastery-LR ranks first (0.927) under self-referential evaluation but last (0.288) under independent evaluation. In the cold-start phase, the self-referential metric almost doubles the in-band rate of the ZPD policies, whereas for CAT the bias goes in the opposite direction (0.197 vs. 0.381). All results in this paper are therefore reported under independent evaluation.
 
 \begin{table}[htbp]
 \caption{ZPD in-band rate under self-referential evaluation (computed from the predictions of the selecting model) and under independent evaluation (oracle). History-based phase: 50/20/30 split, uncalibrated; cold-start phase: 10 items.}
@@ -353,7 +357,7 @@ Table 7 compares the ZPD in-band rate computed from the predictions of the model
 \midrule
 {}History-based: Rasch 1PL + ZPD & 0.612 $\pm$ 0.009 & 0.481 $\pm$ 0.004 \\
 {}History-based: XGBoost + ZPD & 0.640 $\pm$ 0.023 & 0.398 $\pm$ 0.010 \\
-{}History-based: KT + ZPD & 0.927 $\pm$ 0.017 & 0.288 $\pm$ 0.111 \\
+{}History-based: Mastery-LR + ZPD & 0.927 $\pm$ 0.017 & 0.288 $\pm$ 0.111 \\
 {}History-based: NCF + ZPD & 0.468 $\pm$ 0.011 & 0.445 $\pm$ 0.008 \\
 {}Cold start: ZPD, filter mode & 0.855 $\pm$ 0.006 & 0.456 $\pm$ 0.008 \\
 {}Cold start: ZPD, weighted mode & 0.774 $\pm$ 0.004 & 0.466 $\pm$ 0.010 \\
@@ -375,8 +379,8 @@ Table 8 lists the main comparisons. All 32 comparisons of ZPD re-ranking against
 \midrule
 {}Rasch + Platt: ZPD re-ranking vs. ML-only & In-band rate & +0.434 & [0.427, 0.440] & $<$ .001 \\
 {}Rasch + Platt: ZPD re-ranking vs. random & In-band rate & +0.333 & [0.329, 0.338] & $<$ .001 \\
-{}KT + Platt: ZPD re-ranking vs. ML-only & In-band rate & +0.315 & [0.308, 0.323] & $<$ .001 \\
-{}KT: Platt vs. uncalibrated & In-band rate & +0.088 & [0.083, 0.092] & $<$ .001 \\
+{}Mastery-LR + Platt: ZPD re-ranking vs. ML-only & In-band rate & +0.315 & [0.308, 0.323] & $<$ .001 \\
+{}Mastery-LR: Platt vs. uncalibrated & In-band rate & +0.088 & [0.083, 0.092] & $<$ .001 \\
 {}XGBoost: Platt vs. uncalibrated & In-band rate & +0.026 & [0.024, 0.029] & $<$ .001 \\
 {}Rasch: Platt vs. uncalibrated & In-band rate & $-$0.000 & [$-$0.001, 0.001] & .441 \\
 {}NCF: Platt vs. uncalibrated & In-band rate & $-$0.012 & [$-$0.014, $-$0.011] & $<$ .001 \\
@@ -391,11 +395,35 @@ Table 8 lists the main comparisons. All 32 comparisons of ZPD re-ranking against
 \end{tabular}
 \end{table}
 
+\subsection{Robustness checks}
+
+\textbf{Simulation with known ability.} In the cold-start analysis (Section 5.3) the reference ability is itself estimated from the same responses, which makes the RMSE optimistic (Section 6.5). To evaluate against a known truth, we generated five datasets of 3,850 $\times$ 30 responses from the Rasch model, using the abilities and difficulties of the oracle as true parameters (\textit{y\textsubscript{ui}} \~{} Bernoulli($\sigma$(\textit{$\theta$\textsubscript{u}} $-$ \textit{$\beta$\textsubscript{i}}))), and reran the complete cold-start pipeline (item calibration on the calibration students, diagnosis of the evaluation students) with the same settings as in Section 5.3. Table 9 shows the results. Errors relative to the true ability are considerably larger than those relative to a reference re-estimated from the simulated responses (0.520 vs. 0.337 for CAT), confirming that the RMSE values in Table 5 understate the absolute error. The ranking of the policies is largely preserved: only the weighted mode and the fixed form swap places.
+
+\begin{table}[htbp]
+\caption{Cold-start diagnosis on simulated responses with known ability (10 items, 770 evaluation students per replication; means over five simulated datasets, standard deviations $\le$ 0.021). The in-band rate uses the true success probability. $\Delta$RMSE: difference in RMSE (true \textit{$\theta$}) from CAT with the 95\% bootstrap CI and the Holm-adjusted \textit{p}-value.}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.157\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.114\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.114\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.114\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.114\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.114\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.199\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.072\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Policy} & \textbf{RMSE (true \textit{$\theta$})} & \textbf{Bias (true \textit{$\theta$})} & \textbf{RMSE (\textit{$\theta$}\textsuperscript{ref})} & \textbf{In-band rate} & \textbf{Realized accuracy} & \textbf{$\Delta$RMSE vs. CAT [95\% CI]} & \textbf{\textit{p}\textsubscript{Holm}} \\
+\midrule
+{}Random & 0.578 & 0.014 & 0.427 & 0.147 & 0.592 & +0.058 [0.044, 0.072] & $<$ .001 \\
+{}Fixed form & 0.552 & 0.009 & 0.367 & 0.298 & 0.502 & +0.032 [0.022, 0.042] & $<$ .001 \\
+{}CAT & 0.520 & $-$0.001 & 0.337 & 0.318 & 0.503 &  &  \\
+{}ZPD, weighted mode & 0.535 & 0.049 & 0.372 & 0.381 & 0.662 & +0.015 [0.003, 0.027] & .058 \\
+{}ZPD, filter mode & 0.529 & 0.037 & 0.357 & 0.365 & 0.621 & +0.010 [$-$0.001, 0.021] & .085 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the true ability, the ZPD constraint has a small cost in precision that the real-data analysis could not detect: the RMSE of the weighted mode exceeds that of CAT by +0.015 (95\% CI [0.003, 0.027]; \textit{p}\textsubscript{Holm} = 0.058) and that of the filter mode by +0.010 (95\% CI [$-$0.001, 0.021]), that is, about 2--3\%. Both are much smaller than the advantage of CAT over the fixed form or random selection. The pedagogical benefit is confirmed with the true success probabilities: relative to CAT, the in-band rate increases by +0.064 (95\% CI [0.058, 0.069]) in the weighted mode and by +0.048 in the filter mode (both \textit{p}\textsubscript{Holm} $<$ .001), and the realized accuracy of the weighted mode is 0.662 against 0.503 for CAT (target 0.65).
+
+\textbf{Model seeds.} In the main experiments the five replications vary the data split, while the random seeds of the models and of the hyperparameter search are fixed (Table B1). To quantify the remaining source of variation, we reran the two stochastic predictors (XGBoost and NCF) with five model seeds (12--16) on the split of replication 12, with the tuned hyperparameters and Platt scaling (Table B2). Model seeds affect prediction much less than the data split (standard deviation of the AUC: 0.0006 vs. 0.0014 for XGBoost, 0.0003 vs. 0.0024 for NCF). For the in-band rate after re-ranking, the model seed matters little for XGBoost (standard deviation 0.003) but is comparable to the split for NCF (0.010 vs. 0.007; range 0.412--0.437). Even the best NCF seed remains below Rasch (0.481), so the comparison of predictors in Section 5.2 is unaffected. Rasch and Mastery-LR are estimated deterministically.
+
 \section{Discussion}
 
 \subsection{Predictive and pedagogical objectives}
 
-The central finding is that accuracy-oriented ranking is not merely suboptimal but less pedagogically appropriate than random selection (RQ1). The effect occurs for all four families of predictors, which indicates that it stems from the ranking objective rather than from a particular model. Pedagogical constraints should therefore be designed as a separate, model-independent component, as in the proposed framework. With calibrated probabilities, such a component recovers most of the attainable pedagogical fit (RQ2), and in the cold-start phase it does so without loss of measurement precision (RQ3).
+The central finding is that accuracy-oriented ranking is not merely suboptimal but less pedagogically appropriate than random selection (RQ1). The effect occurs for all four families of predictors, which indicates that it stems from the ranking objective rather than from a particular model. Pedagogical constraints should therefore be designed as a separate, model-independent component, as in the proposed framework. With calibrated probabilities, such a component recovers most of the attainable pedagogical fit (RQ2), and in the cold-start phase it does so at only a small cost in measurement precision (RQ3).
 
 \subsection{Configuration guidelines}
 
@@ -403,19 +431,19 @@ The sensitivity analyses (RQ4) lead to the following recommendations:
 
 \begin{itemize}
 \item Check calibration (ECE and reliability diagrams) before re-ranking; apply Platt scaling to poorly calibrated models; no further calibration is needed for well-calibrated models; avoid isotonic regression when calibrated probabilities are used for ranking.
-\item Use a pedagogical weight \textit{w} $\ge$ 0.3, since re-ranking has no effect below this value; \textit{w} between 0.6 and 1 gives realized accuracy closest to the target.
-\item In the cold-start phase, prefer the weighted mode when appropriate difficulty is the priority, as it tracks the target most closely at no loss of precision relative to CAT; use the filter mode when the precision of the ability estimate is the priority.
+\item Use a pedagogical weight \textit{w} $\ge$ 0.3, since re-ranking has no effect below this value; values close to 1 give the highest in-band rate and realized accuracy closest to the target (\textit{w} = 1 was significantly better than \textit{w} = 0.6 for all four predictors).
+\item In the cold-start phase, prefer the weighted mode when appropriate difficulty is the priority, as it tracks the target most closely at a small loss of precision relative to CAT (about 2--3\% in RMSE); use the filter mode when the precision of the ability estimate is the priority.
 \item Calibrate the stopping threshold to the item bank; for the bank studied here, a threshold of 0.35--0.40 is appropriate.
 \item In offline evaluation, ensure that each student has enough candidate items and always report the upper bound together with the results.
 \end{itemize}
 
 \subsection{Self-referential evaluation}
 
-Self-referential metrics do not merely overstate results; they can reverse conclusions. A poorly calibrated model (KT) concentrates its predicted probabilities in the target band and therefore appears to be the most ZPD-aligned model, whereas it is in fact the least aligned. We recommend that studies of pedagogically constrained recommendation report at least one model-free metric, such as realized accuracy, together with an independent reference model.
+Self-referential metrics do not merely overstate results; they can reverse conclusions. A poorly calibrated model (Mastery-LR) concentrates its predicted probabilities in the target band and therefore appears to be the most ZPD-aligned model, whereas it is in fact the least aligned. We recommend that studies of pedagogically constrained recommendation report at least one model-free metric, such as realized accuracy, together with an independent reference model.
 
 \subsection{Pedagogical fit versus measurement precision}
 
-When the target probability lies between 0.55 and 0.65, the ZPD constraint causes practically no loss in the precision of ability estimation and, for short tests, even improves it because CAT is negatively biased. For higher targets (easier items), the trade-off becomes pronounced. The target probability is therefore a design parameter to be chosen according to the purpose of each phase, diagnosis or practice.
+When the target probability lies between 0.55 and 0.65, the ZPD constraint costs little precision in ability estimation: the difference from CAT was not significant on the real data and amounted to about 2--3\% of the RMSE in the simulation with known ability, much less than the advantage of any adaptive policy over a fixed form. For higher targets (easier items), the trade-off becomes pronounced. The target probability is therefore a design parameter to be chosen according to the purpose of each phase, diagnosis or practice.
 
 \subsection{Limitations and future work}
 
@@ -423,15 +451,15 @@ When the target probability lies between 0.55 and 0.65, the ZPD constraint cause
 \item The study uses a single dataset with a bank of 30 items and no information on temporal order. The small bank limits the upper bound and reduces the benefit of the ZPD constraint for long tests (Fig. A1).
 \item Offline evaluation measures the appropriateness of difficulty, not learning outcomes; effects on learning must be established in online experiments with learners.
 \item The oracle is a Rasch model and may favour the Rasch predictor. However, the model-free realized accuracy shows the same pattern, and NCF, which is not a Rasch-type model, ranks second.
-\item In the cold-start phase, the reference ability is estimated from all responses, including the administered items, so the RMSE measures agreement with the full-test estimate and is optimistic. The 95\% credible intervals of \textit{$\theta$} are conservative (coverage of about 0.99).
-\item The KT model is a simple mastery-based specification rather than BKT or DKT; the conclusions about KT apply to this specification only.
+\item In the cold-start phase, the reference ability is estimated from all responses, including the administered items, so the RMSE measures agreement with the full-test estimate and is optimistic; the simulation in Section 5.7 quantifies this and confirms the main conclusions, but it assumes that the Rasch model holds. The 95\% credible intervals of \textit{$\theta$} are conservative (coverage of about 0.99).
+\item The Mastery-LR model is a simple mastery-based specification rather than BKT or DKT; the conclusions about Mastery-LR apply to this specification only.
 \end{itemize}
 
-Future work includes validation on larger item banks and datasets with temporal order, comparison with sequential decision-making approaches such as bandits and reinforcement learning, and online experiments that measure learning outcomes.
+Future work includes validation on larger item banks and datasets with temporal order, comparison with sequential decision-making approaches such as bandits and reinforcement learning, and online experiments that measure learning outcomes. A further direction is a fully Bayesian treatment of both phases. Item parameters are currently point estimates; treating them, and the student abilities, as posterior distributions (Fox, 2010) would allow items to be selected by the posterior probability that the success probability lies in the target band, rather than by a point prediction. Representing students and items in a shared latent space, as in multidimensional IRT (Reckase, 2009) or variational IRT with neural encoders (Wu et al., 2020), would replace the single ability dimension and could unify the cold-start and history-based phases in one model; whether such a model improves pedagogical fit should be shown both formally and empirically with the evaluation protocol proposed here.
 
 \section{Conclusion}
 
-This paper presented a model-agnostic framework for pedagogically constrained question selection, comprising Rasch-based cold-start diagnosis and ZPD/Flow re-ranking for the history-based phase, together with an evaluation protocol that is independent of the evaluated model. Statistically tested experiments showed that (i) accuracy-oriented ranking is less pedagogically appropriate than random selection; (ii) re-ranking closes 50--74\% of the gap to the upper bound when predicted probabilities are calibrated; and (iii) in the cold-start phase, the ZPD constraint brings item difficulty to the target level without reducing measurement precision relative to CAT. The framework and the evaluation protocol are independent of the predictor and can be combined with future learner models.
+This paper presented a model-agnostic framework for pedagogically constrained question selection, comprising Rasch-based cold-start diagnosis and ZPD/Flow re-ranking for the history-based phase, together with an evaluation protocol that is independent of the evaluated model. Statistically tested experiments showed that (i) accuracy-oriented ranking is less pedagogically appropriate than random selection; (ii) re-ranking closes 50--74\% of the gap to the upper bound when predicted probabilities are calibrated; and (iii) in the cold-start phase, the ZPD constraint brings item difficulty to the target level at only a small cost in measurement precision relative to CAT. The framework and the evaluation protocol are independent of the predictor and can be combined with future learner models.
 
 \section*{Declarations}
 
@@ -462,28 +490,34 @@ This paper presented a model-agnostic framework for pedagogically constrained qu
 \bibitem[{Csikszentmihalyi(1990)}]{ref6} Csikszentmihalyi, M. (1990). \textit{Flow: The psychology of optimal experience}. Harper \& Row.
 \bibitem[{Doroudi et~al.(2019)}]{ref7} Doroudi, S., Aleven, V., \& Brunskill, E. (2019). Where's the reward? A review of reinforcement learning for instructional sequencing. \textit{International Journal of Artificial Intelligence in Education, 29}(4), 568--620.
 \bibitem[{Efron and Tibshirani(1993)}]{ref8} Efron, B., \& Tibshirani, R. J. (1993). \textit{An introduction to the bootstrap}. Chapman \& Hall.
-\bibitem[{Ghosh et~al.(2020)}]{ref9} Ghosh, A., Heffernan, N., \& Lan, A. S. (2020). Context-aware attentive knowledge tracing. In \textit{Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining} (pp. 2330--2339). ACM.
-\bibitem[{Guo et~al.(2017)}]{ref10} Guo, C., Pleiss, G., Sun, Y., \& Weinberger, K. Q. (2017). On calibration of modern neural networks. In \textit{Proceedings of the 34th International Conference on Machine Learning} (pp. 1321--1330). PMLR.
-\bibitem[{He et~al.(2017)}]{ref11} He, X., Liao, L., Zhang, H., Nie, L., Hu, X., \& Chua, T.-S. (2017). Neural collaborative filtering. In \textit{Proceedings of the 26th International Conference on World Wide Web} (pp. 173--182).
-\bibitem[{Holm(1979)}]{ref12} Holm, S. (1979). A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics, 6}(2), 65--70.
-\bibitem[{Lord(1980)}]{ref13} Lord, F. M. (1980). \textit{Applications of item response theory to practical testing problems}. Lawrence Erlbaum.
-\bibitem[{Manouselis et~al.(2011)}]{ref14} Manouselis, N., Drachsler, H., Vuorikari, R., Hummel, H., \& Koper, R. (2011). Recommender systems in technology enhanced learning. In F. Ricci, L. Rokach, B. Shapira, \& P. B. Kantor (Eds.), \textit{Recommender systems handbook} (pp. 387--415). Springer.
-\bibitem[{Naeini et~al.(2015)}]{ref15} Naeini, M. P., Cooper, G. F., \& Hauskrecht, M. (2015). Obtaining well calibrated probabilities using Bayesian binning. In \textit{Proceedings of the 29th AAAI Conference on Artificial Intelligence} (pp. 2901--2907).
-\bibitem[{Niculescu-Mizil and Caruana(2005)}]{ref16} Niculescu-Mizil, A., \& Caruana, R. (2005). Predicting good probabilities with supervised learning. In \textit{Proceedings of the 22nd International Conference on Machine Learning} (pp. 625--632).
-\bibitem[{Pandey and Karypis(2019)}]{ref17} Pandey, S., \& Karypis, G. (2019). A self-attentive model for knowledge tracing. In \textit{Proceedings of the 12th International Conference on Educational Data Mining} (pp. 384--389).
-\bibitem[{Pel\'anek(2016)}]{ref18} Pel\'anek, R. (2016). Applications of the Elo rating system in adaptive educational systems. \textit{Computers \& Education, 98}, 169--179.
-\bibitem[{Pel\'anek(2017)}]{ref19} Pel\'anek, R. (2017). Bayesian knowledge tracing, logistic models, and beyond: An overview of learner modeling techniques. \textit{User Modeling and User-Adapted Interaction, 27}(3--5), 313--350.
-\bibitem[{Piech et~al.(2015)}]{ref20} Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J., \& Sohl-Dickstein, J. (2015). Deep knowledge tracing. In \textit{Advances in Neural Information Processing Systems 28} (pp. 505--513).
-\bibitem[{Platt(1999)}]{ref21} Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In A. J. Smola, P. Bartlett, B. Sch\"olkopf, \& D. Schuurmans (Eds.), \textit{Advances in large margin classifiers} (pp. 61--74). MIT Press.
-\bibitem[{Rasch(1960)}]{ref22} Rasch, G. (1960). \textit{Probabilistic models for some intelligence and attainment tests}. Danish Institute for Educational Research.
-\bibitem[{Schein et~al.(2002)}]{ref23} Schein, A. I., Popescul, A., Ungar, L. H., \& Pennock, D. M. (2002). Methods and metrics for cold-start recommendations. In \textit{Proceedings of the 25th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval} (pp. 253--260).
-\bibitem[{van der Linden and Glas(2010)}]{ref24} van der Linden, W. J., \& Glas, C. A. W. (Eds.). (2010). \textit{Elements of adaptive testing}. Springer.
-\bibitem[{Vie and Kashima(2019)}]{ref25} Vie, J.-J., \& Kashima, H. (2019). Knowledge tracing machines: Factorization machines for knowledge tracing. In \textit{Proceedings of the 33rd AAAI Conference on Artificial Intelligence} (pp. 750--757).
-\bibitem[{Vygotsky(1978)}]{ref26} Vygotsky, L. S. (1978). \textit{Mind in society: The development of higher psychological processes}. Harvard University Press.
-\bibitem[{Wainer(2000)}]{ref27} Wainer, H. (Ed.). (2000). \textit{Computerized adaptive testing: A primer} (2nd ed.). Lawrence Erlbaum.
-\bibitem[{Wauters et~al.(2010)}]{ref28} Wauters, K., Desmet, P., \& Van den Noortgate, W. (2010). Adaptive item-based learning environments based on the item response theory: Possibilities and challenges. \textit{Journal of Computer Assisted Learning, 26}(6), 549--562.
-\bibitem[{Wilcoxon(1945)}]{ref29} Wilcoxon, F. (1945). Individual comparisons by ranking methods. \textit{Biometrics Bulletin, 1}(6), 80--83.
-\bibitem[{Zadrozny and Elkan(2002)}]{ref30} Zadrozny, B., \& Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. In \textit{Proceedings of the 8th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining} (pp. 694--699).
+\bibitem[{Fox(2010)}]{ref9} Fox, J.-P. (2010). \textit{Bayesian item response modeling: Theory and applications}. Springer.
+\bibitem[{Ghosh et~al.(2020)}]{ref10} Ghosh, A., Heffernan, N., \& Lan, A. S. (2020). Context-aware attentive knowledge tracing. In \textit{Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining} (pp. 2330--2339). ACM.
+\bibitem[{Guo et~al.(2017)}]{ref11} Guo, C., Pleiss, G., Sun, Y., \& Weinberger, K. Q. (2017). On calibration of modern neural networks. In \textit{Proceedings of the 34th International Conference on Machine Learning} (pp. 1321--1330). PMLR.
+\bibitem[{He et~al.(2017)}]{ref12} He, X., Liao, L., Zhang, H., Nie, L., Hu, X., \& Chua, T.-S. (2017). Neural collaborative filtering. In \textit{Proceedings of the 26th International Conference on World Wide Web} (pp. 173--182).
+\bibitem[{Holm(1979)}]{ref13} Holm, S. (1979). A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics, 6}(2), 65--70.
+\bibitem[{Jansen et~al.(2013)}]{ref14} Jansen, B. R. J., Louwerse, J., Straatemeier, M., Van der Ven, S. H. G., Klinkenberg, S., \& Van der Maas, H. L. J. (2013). The influence of experiencing success in math on math anxiety, perceived math competence, and math performance. \textit{Learning and Individual Differences, 24}, 190--197.
+\bibitem[{Lord(1980)}]{ref15} Lord, F. M. (1980). \textit{Applications of item response theory to practical testing problems}. Lawrence Erlbaum.
+\bibitem[{Manouselis et~al.(2011)}]{ref16} Manouselis, N., Drachsler, H., Vuorikari, R., Hummel, H., \& Koper, R. (2011). Recommender systems in technology enhanced learning. In F. Ricci, L. Rokach, B. Shapira, \& P. B. Kantor (Eds.), \textit{Recommender systems handbook} (pp. 387--415). Springer.
+\bibitem[{Naeini et~al.(2015)}]{ref17} Naeini, M. P., Cooper, G. F., \& Hauskrecht, M. (2015). Obtaining well calibrated probabilities using Bayesian binning. In \textit{Proceedings of the 29th AAAI Conference on Artificial Intelligence} (pp. 2901--2907).
+\bibitem[{Niculescu-Mizil and Caruana(2005)}]{ref18} Niculescu-Mizil, A., \& Caruana, R. (2005). Predicting good probabilities with supervised learning. In \textit{Proceedings of the 22nd International Conference on Machine Learning} (pp. 625--632).
+\bibitem[{Pandey and Karypis(2019)}]{ref19} Pandey, S., \& Karypis, G. (2019). A self-attentive model for knowledge tracing. In \textit{Proceedings of the 12th International Conference on Educational Data Mining} (pp. 384--389).
+\bibitem[{Papou\v{s}ek et~al.(2016)}]{ref20} Papou\v{s}ek, J., Stanislav, V., \& Pel\'anek, R. (2016). Impact of question difficulty on engagement and learning. In \textit{Intelligent Tutoring Systems: 13th International Conference, ITS 2016} (pp. 267--272). Springer.
+\bibitem[{Pel\'anek(2016)}]{ref21} Pel\'anek, R. (2016). Applications of the Elo rating system in adaptive educational systems. \textit{Computers \& Education, 98}, 169--179.
+\bibitem[{Pel\'anek(2017)}]{ref22} Pel\'anek, R. (2017). Bayesian knowledge tracing, logistic models, and beyond: An overview of learner modeling techniques. \textit{User Modeling and User-Adapted Interaction, 27}(3--5), 313--350.
+\bibitem[{Piech et~al.(2015)}]{ref23} Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J., \& Sohl-Dickstein, J. (2015). Deep knowledge tracing. In \textit{Advances in Neural Information Processing Systems 28} (pp. 505--513).
+\bibitem[{Platt(1999)}]{ref24} Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In A. J. Smola, P. Bartlett, B. Sch\"olkopf, \& D. Schuurmans (Eds.), \textit{Advances in large margin classifiers} (pp. 61--74). MIT Press.
+\bibitem[{Rasch(1960)}]{ref25} Rasch, G. (1960). \textit{Probabilistic models for some intelligence and attainment tests}. Danish Institute for Educational Research.
+\bibitem[{Reckase(2009)}]{ref26} Reckase, M. D. (2009). \textit{Multidimensional item response theory}. Springer.
+\bibitem[{Schein et~al.(2002)}]{ref27} Schein, A. I., Popescul, A., Ungar, L. H., \& Pennock, D. M. (2002). Methods and metrics for cold-start recommendations. In \textit{Proceedings of the 25th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval} (pp. 253--260).
+\bibitem[{van der Linden and Glas(2010)}]{ref28} van der Linden, W. J., \& Glas, C. A. W. (Eds.). (2010). \textit{Elements of adaptive testing}. Springer.
+\bibitem[{Vie and Kashima(2019)}]{ref29} Vie, J.-J., \& Kashima, H. (2019). Knowledge tracing machines: Factorization machines for knowledge tracing. In \textit{Proceedings of the 33rd AAAI Conference on Artificial Intelligence} (pp. 750--757).
+\bibitem[{Vygotsky(1978)}]{ref30} Vygotsky, L. S. (1978). \textit{Mind in society: The development of higher psychological processes}. Harvard University Press.
+\bibitem[{Wainer(2000)}]{ref31} Wainer, H. (Ed.). (2000). \textit{Computerized adaptive testing: A primer} (2nd ed.). Lawrence Erlbaum.
+\bibitem[{Wauters et~al.(2010)}]{ref32} Wauters, K., Desmet, P., \& Van den Noortgate, W. (2010). Adaptive item-based learning environments based on the item response theory: Possibilities and challenges. \textit{Journal of Computer Assisted Learning, 26}(6), 549--562.
+\bibitem[{Wilcoxon(1945)}]{ref33} Wilcoxon, F. (1945). Individual comparisons by ranking methods. \textit{Biometrics Bulletin, 1}(6), 80--83.
+\bibitem[{Wilson et~al.(2019)}]{ref34} Wilson, R. C., Shenhav, A., Straccia, M., \& Cohen, J. D. (2019). The Eighty Five Percent Rule for optimal learning. \textit{Nature Communications, 10}, 4646.
+\bibitem[{Wu et~al.(2020)}]{ref35} Wu, M., Davis, R. L., Domingue, B. W., Piech, C., \& Goodman, N. (2020). Variational item response theory: Fast, accurate, and expressive. In \textit{Proceedings of the 13th International Conference on Educational Data Mining} (pp. 257--268).
+\bibitem[{Zadrozny and Elkan(2002)}]{ref36} Zadrozny, B., \& Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. In \textit{Proceedings of the 8th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining} (pp. 694--699).
 \end{thebibliography}
 
 \begin{appendices}
@@ -498,7 +532,46 @@ This paper presented a model-agnostic framework for pedagogically constrained qu
 
 \section{Reproducibility}
 
-The scripts \textit{results/reproduce\_step4.sh}, \textit{reproduce\_step5.sh}, \textit{reproduce\_followups.sh}, and \textit{reproduce\_step8.sh} rerun all experiments; the \textit{make\_*.py} scripts generate every table and figure from the outputs. The provenance of the data (with SHA-256 hashes) and the code version of each experimental step are recorded in \textit{results/README.md}.
+The scripts \textit{results/reproduce\_step4.sh}, \textit{reproduce\_step5.sh}, \textit{reproduce\_followups.sh}, and \textit{reproduce\_step8.sh} rerun all experiments; the \textit{make\_*.py} scripts generate every table and figure from the outputs. The provenance of the data (with SHA-256 hashes) and the code version of each experimental step are recorded in \textit{results/README.md}. The scripts in \textit{results/extra/} rerun the robustness checks of Section 5.7 and the comparison of pedagogical weights.
+
+Table B1 lists every source of randomness and whether it varies across the five replications; Table B2 reports the model-seed experiment of Section 5.7.
+
+\begin{table}[htbp]
+\caption{Sources of randomness.}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.361\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.422\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.217\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Source} & \textbf{Seed} & \textbf{Varies across replications} \\
+\midrule
+{}Data split, history-based phase & Replication seed 12--16; per-student shuffles use a seed derived from the MD5 hash of (replication seed, student ID) & Yes \\
+{}Calibration/evaluation split, cold-start phase & Replication seed 12--16 & Yes \\
+{}Model training (XGBoost \textit{random\_state}; NCF Python, NumPy and PyTorch seeds) & 12 & No (varied separately, Table B2) \\
+{}Hyperparameter search (Optuna TPE sampler) & 12 & No \\
+{}Rasch MAP, Mastery-LR, Platt scaling, isotonic regression & Deterministic & -- \\
+{}Cluster bootstrap for confidence intervals & 20261208 & -- \\
+{}Simulated responses (Section 5.7) & NumPy \textit{default\_rng}(1000 + replication seed) & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Variation due to the model seed (seeds 12--16, data split of replication 12) compared with variation due to the data split (replications 12--16, model seed 12); Platt scaling, ZPD re-ranking with \textit{w} = 0.6.}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.133\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.193\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.229\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.217\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.229\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Model} & \textbf{Metric} & \textbf{Model seeds: mean $\pm$ SD} & \textbf{Model seeds: range} & \textbf{Data splits: mean $\pm$ SD} \\
+\midrule
+{}XGBoost & AUC & 0.8448 $\pm$ 0.0006 & 0.8441--0.8456 & 0.8450 $\pm$ 0.0014 \\
+{}XGBoost & ECE (Platt) & 0.0143 $\pm$ 0.0017 & 0.0115--0.0159 & 0.0127 $\pm$ 0.0024 \\
+{}XGBoost & In-band rate & 0.4136 $\pm$ 0.0026 & 0.4113--0.4181 & 0.4242 $\pm$ 0.0142 \\
+{}XGBoost & Realized accuracy & 0.7133 $\pm$ 0.0011 & 0.7121--0.7145 & 0.7088 $\pm$ 0.0094 \\
+{}NCF & AUC & 0.8597 $\pm$ 0.0003 & 0.8593--0.8601 & 0.8566 $\pm$ 0.0024 \\
+{}NCF & ECE (Platt) & 0.0099 $\pm$ 0.0014 & 0.0082--0.0117 & 0.0077 $\pm$ 0.0022 \\
+{}NCF & In-band rate & 0.4224 $\pm$ 0.0099 & 0.4122--0.4373 & 0.4324 $\pm$ 0.0073 \\
+{}NCF & Realized accuracy & 0.7163 $\pm$ 0.0030 & 0.7135--0.7205 & 0.7141 $\pm$ 0.0075 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{appendices}
 

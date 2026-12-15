@@ -24,7 +24,7 @@ SEEDS = [12, 13, 14, 15, 16]
 WEIGHTS = ["0.0", "0.2", "0.25", "0.30", "0.35", "0.4", "0.6", "0.8", "1.0"]
 MODELS = {
     "rasch": "Rasch 1PL",
-    "knowledge_tracing": "KT",
+    "knowledge_tracing": "Mastery-LR",
     "xgb": "XGBoost",
     "ncf": "NCF",
 }

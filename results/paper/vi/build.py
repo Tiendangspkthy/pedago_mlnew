@@ -11,11 +11,11 @@ import importlib
 import sys
 from pathlib import Path
 
-from . import back, front, results
+from . import back, front, results, robust
 
 # en/ is loaded with importlib so seed-isort-config does not add it to .isort.cfg
 _b, _c = importlib.import_module("en.build"), importlib.import_module("en.common")
-FIGURES, TABLES = _b.FIGURES, _b.TABLES
+FIGURES, TABLES, APP_TABLES = _b.FIGURES, _b.TABLES, _b.APP_TABLES
 Manuscript, Results, set_locale = _c.Manuscript, _c.Results, _c.set_locale
 PdfRenderer = importlib.import_module("en.pdf").PdfRenderer
 
@@ -25,7 +25,7 @@ def main() -> None:
     figs = res / "paper" / "figures"
     set_locale("vi")
     d = Results(res)
-    m = Manuscript(TABLES, FIGURES)
+    m = Manuscript(TABLES, FIGURES, APP_TABLES)
     front.title_page(m)
     front.abstract(m)
     front.introduction(m)
@@ -38,11 +38,12 @@ def main() -> None:
     results.sensitivity(m, d, figs)
     results.self_reference(m, d)
     results.tests(m, d)
+    robust.robustness(m, d)
     back.discussion(m)
     back.conclusion(m)
     back.declarations(m)
     back.references(m)
-    back.appendices(m, figs)
+    back.appendices(m, figs, d)
     PdfRenderer(fontset="dejavu").render(
         m, out, title=front.TITLE, author="Nguyễn Hải Yến và cs."
     )

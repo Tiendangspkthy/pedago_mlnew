@@ -17,12 +17,23 @@ fig1_framework.py with "en").
 import sys
 from pathlib import Path
 
-from . import back, front, results
+from . import back, front, results, robust
 from .common import Manuscript, Results
 from .pdf import PdfRenderer
 from .tex import TexRenderer
 
-TABLES = ["notation", "setup", "pred", "hist", "cold", "sens", "selfref", "stats"]
+TABLES = [
+    "notation",
+    "setup",
+    "pred",
+    "hist",
+    "cold",
+    "sens",
+    "selfref",
+    "stats",
+    "sim",
+]
+APP_TABLES = {"seeds": "B1", "seedvar": "B2"}
 FIGURES = ["framework", "reliability", "curve", "weight", "band"]
 
 
@@ -30,7 +41,7 @@ def main() -> None:
     res, out = Path(sys.argv[1]), Path(sys.argv[2])
     figs = res / "paper" / "figures"
     d = Results(res)
-    m = Manuscript(TABLES, FIGURES)
+    m = Manuscript(TABLES, FIGURES, APP_TABLES)
     front.title_page(m)
     front.abstract(m)
     front.introduction(m)
@@ -43,11 +54,12 @@ def main() -> None:
     results.sensitivity(m, d, figs)
     results.self_reference(m, d)
     results.tests(m, d)
+    robust.robustness(m, d)
     back.discussion(m)
     back.conclusion(m)
     back.declarations(m)
     back.references(m)
-    back.appendices(m, figs)
+    back.appendices(m, figs, d)
     PdfRenderer().render(m, out, title=front.TITLE, author="Nguyen Hai Yen et al.")
     zpath = TexRenderer().render(m, out.parent / "latex", title=front.TITLE)
     print("wrote", zpath)

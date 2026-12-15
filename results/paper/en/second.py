@@ -156,9 +156,7 @@ def elo_comparison(m: Manuscript, d: Results) -> None:
         {sgn(a1['estimate'])} (95% CI {ci(a1)}) and {sgn(e1['estimate'])} (95% CI {ci(e1)}; both
         <i>p</i><sub>Holm</sub> &lt; .001). The differences are small: with a well-calibrated
         IRT-type predictor and <i>w</i> = 1, the framework and Elo target selection rank items by
-        almost the same criterion. The framework generalizes this approach to arbitrary
-        predictors, and its benefit lies in the calibration step for predictors that are not
-        well calibrated ({m.tn('hist')}) and in the evaluation protocol.""",
+        almost the same criterion.""",
     )
     rows = []
     for ds, ds_name in DATASETS.items():
@@ -198,8 +196,7 @@ def elo_comparison(m: Manuscript, d: Results) -> None:
         precise: the weighted mode has an RMSE lower by {num(-we['estimate'])} (95% CI {ci(we)};
         <i>p</i><sub>Holm</sub> = {pval(we['p_holm'])}), and the Elo estimate is negatively biased
         ({num(eb['theta_bias'])}) because an estimate that starts at 0 needs many updates to reach the
-        high abilities typical of this test. The Bayesian diagnosis also provides a posterior
-        variance, which enables the stopping rule and credible intervals that Elo lacks. Because
+        high abilities typical of this test. Because
         the reference ability is itself a posterior mean under the Rasch model, this RMSE
         comparison may favour the posterior-based policies; the comparison of pedagogical fit
         does not depend on the estimator.""",

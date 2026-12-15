@@ -83,9 +83,8 @@ def discussion(m: Manuscript) -> None:
             remains necessary.""",
             """Offline evaluation measures the appropriateness of difficulty, not learning outcomes;
             effects on learning must be established in online experiments with learners.""",
-            """The oracle is a Rasch model and may favour the Rasch predictor. However, the
-            model-free realized accuracy shows the same pattern, and NCF, which is not a Rasch-type
-            model, ranks second.""",
+            """The oracle is a Rasch model and may favour the Rasch predictor; NCF, which is not a
+            Rasch-type model, ranks second among the four main predictors on both datasets.""",
             """In the cold-start phase, the reference ability is estimated from all responses,
             including the administered items, so the RMSE measures agreement with the full-test
             estimate and is optimistic; the simulation in Section 5.7 quantifies this and confirms
@@ -123,8 +122,7 @@ def conclusion(m: Manuscript) -> None:
         cold-start phase, the ZPD constraint brings item difficulty to the target level at only a
         small cost in measurement precision relative to CAT. These findings replicated on a
         second, public dataset, and the framework performed comparably to Elo-based
-        target-success-rate selection, which it contains as a special case. The framework and the evaluation protocol
-        are independent of the predictor and can be combined with future learner models.""",
+        target-success-rate selection, which it contains as a special case.""",
     )
 
 
@@ -270,8 +268,6 @@ REFERENCES = [
     "Computer Assisted Learning, 26</i>(6), 549–562.",
     "Wilcoxon, F. (1945). Individual comparisons by ranking methods. <i>Biometrics Bulletin, "
     "1</i>(6), 80–83.",
-    "Wilson, R. C., Shenhav, A., Straccia, M., &amp; Cohen, J. D. (2019). The Eighty Five Percent "
-    "Rule for optimal learning. <i>Nature Communications, 10</i>, 4646.",
     "Wu, M., Davis, R. L., Domingue, B. W., Piech, C., &amp; Goodman, N. (2020). Variational item "
     "response theory: Fast, accurate, and expressive. In <i>Proceedings of the 13th International "
     "Conference on Educational Data Mining</i> (pp. 257–268).",

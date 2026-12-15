@@ -71,8 +71,7 @@ def robustness(m: Manuscript, d: Results) -> None:
         sinh năm bộ dữ liệu gồm 3&nbsp;850 × 30 câu trả lời từ mô hình Rasch, lấy năng lực và độ
         khó của mô hình tham chiếu làm tham số thật (<i>y<sub>ui</sub></i> ~
         Bernoulli(σ(<i>θ<sub>u</sub></i> − <i>β<sub>i</sub></i>))), rồi chạy lại toàn bộ quy
-        trình khởi đầu lạnh (định cỡ câu hỏi trên nhóm học sinh định cỡ, chẩn đoán nhóm học sinh
-        đánh giá) với cùng cấu hình như ở Mục 5.3. {m.tn('sim')} trình bày kết quả. Sai số so với
+        trình khởi đầu lạnh với cùng cấu hình như ở Mục 5.3. {m.tn('sim')} trình bày kết quả. Sai số so với
         năng lực thật lớn hơn đáng kể so với sai số so với năng lực tham chiếu ước lượng lại từ
         dữ liệu mô phỏng ({num(s.loc['cat', 'rmse_true_mean'])} so với
         {num(s.loc['cat', 'rmse_oracle_mean'])} đối với CAT), xác nhận rằng các giá trị RMSE

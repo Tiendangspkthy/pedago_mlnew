@@ -74,8 +74,7 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         xuống {num(v(KT, 'platt', 'test_cal_ece')['mean'])} và log loss từ
         {num(v(KT, 'none', 'test_ml_log_loss')['mean'])} xuống
         {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} mà không làm thay đổi AUC (thay đổi
-        tuyệt đối lớn nhất qua 20 lần chạy: {num(exp * 1e9, 1)} × 10<super>−9</super>), đúng
-        như kỳ vọng đối với một phép biến đổi bảo toàn thứ tự.""",
+        tuyệt đối lớn nhất qua 20 lần chạy: {num(exp * 1e9, 1)} × 10<super>−9</super>).""",
     )
     m.figure(
         "reliability",
@@ -176,8 +175,7 @@ def history(m: Manuscript, d: Results) -> None:
         &lt; 0,001), dù NCF có AUC cao hơn. Như vậy, chất lượng xếp hạng lại phụ thuộc vào độ
         chính xác của giá trị xác suất trong khoảng 0,55–0,75 nhiều hơn là vào khả năng phân
         biệt tổng thể. Vì mô hình tham chiếu cũng là một mô hình Rasch, phép so sánh này có thể
-        thiên lệch có lợi cho Rasch (Mục 6.5); tuy nhiên, tỉ lệ trả lời đúng thực tế – chỉ số
-        không phụ thuộc mô hình – cho thấy cùng một xu hướng.""",
+        thiên lệch có lợi cho Rasch (Mục 6.5).""",
     )
 
 
@@ -386,8 +384,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         0,95) vẫn có điểm cao hơn câu hỏi ở tâm vùng cho đến khi <i>w</i> đủ lớn. Trên ngưỡng
         chuyển, việc tăng <i>w</i> cải thiện đơn điệu cả tỉ lệ thuộc vùng lẫn mức độ sát mục
         tiêu; khi <i>w</i> = 1, tỉ lệ trả lời đúng thực tế của Rasch là 0,646, gần như trùng
-        mục tiêu. Vì các chỉ số dự đoán không phụ thuộc vào <i>w</i>, việc tăng <i>w</i> không
-        tạo ra sự đánh đổi nào trong đánh giá ngoại tuyến.""",
+        mục tiêu.""",
     )
     wi = {k: d.wtest(k, "in_band") for k in ("Rasch 1PL", "XGBoost", "KT", "NCF")}
     wr = {k: d.wtest(k, "realized") for k in wi}
@@ -405,10 +402,9 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         (tất cả <i>p</i><sub>Holm</sub> {'&lt; 0,001' if p_max < 0.001 else '= ' + pval(p_max)}).
         Giá trị mặc định <i>w</i> = 0,6 được cố định trước khi tiến hành thực nghiệm và được giữ
         cho các kết quả chính để tránh tinh chỉnh trên dữ liệu kiểm tra; do đó các kết quả chính
-        đánh giá thấp khả năng của tầng xếp hạng lại. Khi <i>w</i> = 1, điểm số chỉ phụ thuộc
-        vào xác suất dự đoán thông qua điểm phù hợp với vùng, nên việc hiệu chuẩn càng quan
-        trọng, và mô hình dự đoán vẫn cần thiết để xác định vị trí của từng câu hỏi so với
-        vùng.""",
+        đánh giá thấp khả năng của tầng xếp hạng lại. Khi <i>w</i> = 1, thứ hạng chỉ còn phụ
+        thuộc vào điểm phù hợp với vùng của xác suất dự đoán, nên việc hiệu chuẩn càng quan
+        trọng.""",
     )
     sensitivity_table(m, d)  # sau đoạn đầu: tránh tiêu đề mục bị tách khỏi nội dung
     m.figure(
@@ -445,9 +441,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         {num(d.ceiling('70/20/10').mean())}, so với {num(d.ceiling('50/20/30').mean())} khi chia
         50/20/30. Khi đó, xếp hạng thuần dự đoán đạt mức tương đương chọn ngẫu nhiên và không
         còn phân biệt được các mô hình. Thứ hạng của các mô hình theo khả năng dự đoán và theo
-        mức cải thiện chuẩn hóa là như nhau ở cả hai cách chia, nên các kết luận chính vẫn đúng.
-        Tuy nhiên, việc đánh giá bài toán chọn câu hỏi đòi hỏi số câu hỏi ứng viên đủ lớn, và cận
-        trên cần được báo cáo cùng với kết quả.""",
+        mức cải thiện chuẩn hóa là như nhau ở cả hai cách chia, nên các kết luận chính vẫn đúng.""",
     )
 
 

@@ -96,10 +96,10 @@ def introduction(m: Manuscript) -> None:
     m.p(
         """Trong thực tế còn hai khó khăn khác. Thứ nhất, người học mới chưa có lịch sử tương
         tác (bài toán khởi đầu lạnh – cold start; Schein và cs., 2002), nên không thể áp dụng
-        các mô hình dự đoán dựa trên dữ liệu lịch sử. Thứ hai, ít được bàn đến hơn, là vấn đề
-        đánh giá. Khi mức độ phù hợp sư phạm được tính từ chính dự đoán của mô hình đã chọn câu
-        hỏi, phép đánh giá mang tính <i>tự tham chiếu</i> (self-referential) và không nhất thiết
-        phản ánh độ khó thực tế mà người học gặp phải. Trong thực nghiệm của chúng tôi, một chỉ
+        các mô hình dự đoán dựa trên dữ liệu lịch sử. Thứ hai, mức độ phù hợp sư phạm thường được
+        tính từ chính dự đoán của mô hình đã chọn câu hỏi; phép đánh giá <i>tự tham chiếu</i>
+        (self-referential) như vậy không nhất thiết phản ánh độ khó mà người học thực sự gặp
+        phải. Trong thực nghiệm của chúng tôi, một chỉ
         số tự tham chiếu xếp mô hình hồi quy logistic dựa trên mức thành thạo đứng đầu trong bốn mô hình dự đoán
         (0,93), trong khi đánh giá độc lập xếp mô hình này đứng cuối (0,29).""",
     )
@@ -144,12 +144,6 @@ def introduction(m: Manuscript) -> None:
             Mục 6).""",
         ]
     )
-    m.p(
-        """Phần còn lại của bài báo được tổ chức như sau. Mục 2 tổng quan các nghiên cứu liên
-        quan. Mục 3 trình bày khung phương pháp. Mục 4 mô tả dữ liệu, phương pháp đối chứng,
-        chỉ số đánh giá và phân tích thống kê. Mục 5 trình bày kết quả, Mục 6 thảo luận ý nghĩa
-        và hạn chế, Mục 7 là kết luận.""",
-    )
 
 
 def related_work(m: Manuscript) -> None:
@@ -166,8 +160,7 @@ def related_work(m: Manuscript) -> None:
         tiếp cận phân rã (factorization) (Vie &amp; Kashima, 2019); hệ thống xếp hạng kiểu Elo
         là một lựa chọn gọn nhẹ (Pelánek, 2016). Các kỹ thuật của hệ gợi ý như NCF (He và cs.,
         2017) và cây tăng cường gradient (gradient boosting) như XGBoost (Chen &amp; Guestrin,
-        2016) cũng đã được áp dụng cho dữ liệu tương tác người học – câu hỏi; Manouselis và cs.
-        (2011) tổng quan các hệ gợi ý trong học tập có hỗ trợ của công nghệ. Các cách tiếp cận
+        2016) cũng đã được áp dụng cho dữ liệu tương tác người học – câu hỏi. Các cách tiếp cận
         này tối ưu độ chính xác dự đoán; độ khó phù hợp không phải là mục tiêu tường minh.""",
     )
     m.h("2.2 ZPD, lý thuyết dòng chảy và sắp xếp trình tự dạy học", 2)
@@ -182,8 +175,7 @@ def related_work(m: Manuscript) -> None:
         hơn khiến người học luyện tập nhiều hơn, và điều này gắn với mức tiến bộ lớn hơn (Jansen
         và cs., 2013); trong một hệ thống luyện tập thích ứng, câu hỏi dễ hơn có lợi cho mức độ
         tham gia ngắn hạn, còn câu hỏi khó hơn có lợi cho mức độ tham gia dài hạn và việc học
-        (Papoušek và cs., 2016); một phân tích lý thuyết về học dựa trên gradient cho thấy việc
-        học nhanh nhất khi tỉ lệ sai khoảng 15% (Wilson và cs., 2019). Bài toán sắp xếp trình tự dạy học (instructional sequencing) cũng đã được mô hình hóa
+        (Papoušek và cs., 2016). Bài toán sắp xếp trình tự dạy học (instructional sequencing) cũng đã được mô hình hóa
         như bài toán máy đánh bạc nhiều tay (multi-armed bandit) (Clement và cs., 2015) hoặc bài
         toán học tăng cường (Doroudi và cs., 2019). Chúng tôi sử dụng cách thao tác hóa theo
         khoảng mục tiêu, nhưng tách nó thành một thành phần độc lập với mô hình dự đoán và đánh
@@ -196,8 +188,7 @@ def related_work(m: Manuscript) -> None:
         2000). Theo mô hình Rasch, lượng thông tin đạt cực đại khi xác suất trả lời đúng bằng
         0,5, thấp hơn đáng kể so với tỉ lệ thành công được khuyến nghị khi luyện tập. Điều này
         hàm ý khả năng tồn tại sự đánh đổi giữa độ chính xác đo lường và độ khó phù hợp; chúng
-        tôi định lượng sự đánh đổi này ở Mục 5.3–5.4. Bài toán khởi đầu lạnh trong hệ gợi ý nói
-        chung được phân tích bởi Schein và cs. (2002).""",
+        tôi định lượng sự đánh đổi này ở Mục 5.3–5.4.""",
     )
     m.h("2.4 Hiệu chuẩn xác suất", 2)
     m.p(
@@ -472,8 +463,7 @@ def design(m: Manuscript) -> None:
         regression) là một mô hình đơn giản có chủ đích, lấy cảm
         hứng từ truy vết tri thức: mức thành thạo theo từng nhãn phân loại được ước lượng từ các
         câu trả lời trong tập huấn luyện và được kết hợp với độ khó câu hỏi trong một mô hình
-        hồi quy logistic. Đây không phải là mô hình truy vết tri thức Bayes hay truy vết tri thức
-        sâu, và các kết luận về Mastery-LR chỉ áp dụng cho đặc tả này.""",
+        hồi quy logistic.""",
     )
     _baselines_metrics(m)
 
@@ -481,20 +471,21 @@ def design(m: Manuscript) -> None:
 def _baselines_metrics(m: Manuscript) -> None:
     m.h("4.3 Phương pháp đối chứng", 2)
     m.p(
-        """Khung phương pháp được so sánh với các chiến lược đã được sử dụng trong các nghiên
-        cứu trước ở mỗi giai đoạn, và với một cận trên lý thuyết:""",
+        """Ở mỗi giai đoạn, khung phương pháp được so sánh với các chiến lược đã dùng trong
+        các nghiên cứu trước và với một cận trên:""",
     )
     m.bullets(
         [
-            """<b>Giai đoạn có dữ liệu lịch sử:</b> (a) <i>xếp hạng thuần dự đoán</i>, đề xuất
-            các câu hỏi có xác suất trả lời đúng dự đoán cao nhất – chiến lược chuẩn của hệ gợi
-            ý; (b) <i>chọn ngẫu nhiên</i>, tính bằng kỳ vọng trên các cách chọn ngẫu nhiên 2 câu
-            hỏi; (c) bốn mô hình dự đoán đại diện cho các họ IRT, truy vết tri thức, tăng cường
-            gradient và học sâu, được tối ưu với cùng ngân sách; (d) các biến thể không hiệu
-            chuẩn và hiệu chuẩn bằng hồi quy đơn điệu; (e) <i>chọn câu theo mục tiêu dựa trên
-            Elo</i>, cách làm của các hệ thống luyện tập thích ứng dùng Elo, xếp hạng câu hỏi theo
-            mức độ gần <i>p</i>* của xác suất dự đoán Elo chưa hiệu chuẩn (tương đương xếp hạng
-            lại ZPD trên dự đoán của Elo với <i>w</i> = 1).""",
+            f"""<b>Giai đoạn có dữ liệu lịch sử:</b> (a) <i>chọn ngẫu nhiên</i>, tính bằng kỳ
+            vọng trên các cách chọn ngẫu nhiên 2 câu hỏi; (b) <i>xếp hạng thuần dự đoán</i> –
+            chiến lược chuẩn của hệ gợi ý – đề xuất các câu hỏi có xác suất trả lời đúng dự đoán
+            cao nhất; (c) <i>chọn câu theo mục tiêu dựa trên Elo</i> – chiến lược của các hệ
+            thống luyện tập thích ứng dùng Elo – đề xuất các câu hỏi có xác suất dự đoán Elo chưa
+            hiệu chuẩn gần <i>p</i>* nhất (tương đương xếp hạng lại ZPD trên dự đoán của Elo với
+            <i>w</i> = 1). Đối chứng (b) và khung phương pháp được áp dụng cho mọi mô hình dự
+            đoán trong {m.tn('setup')}, tất cả được tối ưu với cùng ngân sách; phương pháp hiệu
+            chuẩn và trọng số <i>w</i> được xét riêng trong các phân tích thành phần
+            (ablation).""",
             """<b>Giai đoạn khởi đầu lạnh:</b> (a) <i>chọn ngẫu nhiên</i>; (b) <i>bộ câu hỏi cố
             định</i>, trong đó mọi học sinh nhận cùng một dãy câu hỏi được sắp theo lượng thông
             tin kỳ vọng dưới phân phối tiên nghiệm; (c) <i>CAT</i> theo nguyên tắc thông tin
@@ -561,6 +552,5 @@ def _baselines_metrics(m: Manuscript) -> None:
         trong cả năm lần lặp, nên mỗi mẫu bootstrap dùng cùng một tập học sinh cho mọi lần lặp.
         Giá trị p được tính bằng kiểm định hạng có dấu Wilcoxon trên hiệu theo từng học sinh
         (Wilcoxon, 1945), hoặc bằng bootstrap đối với AUC và RMSE, và được hiệu chỉnh đa so sánh
-        theo thủ tục Holm (1979) trên toàn bộ 66 phép so sánh. Hệ quả của việc dùng chỉ số tự
-        tham chiếu thay cho chỉ số độc lập được phân tích ở Mục 5.5.""",
+        theo thủ tục Holm (1979) trên toàn bộ 66 phép so sánh.""",
     )

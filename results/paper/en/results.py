@@ -69,8 +69,7 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         scaling reduces the ECE of Mastery-LR to {num(v(KT, 'platt', 'test_cal_ece')['mean'])} and its log
         loss from {num(v(KT, 'none', 'test_ml_log_loss')['mean'])} to
         {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} without changing the AUC (maximum
-        absolute change over 20 runs: {num(exp * 1e9, 1)} × 10<super>−9</super>), as expected from
-        an order-preserving transformation.""",
+        absolute change over 20 runs: {num(exp * 1e9, 1)} × 10<super>−9</super>).""",
     )
     m.figure(
         "reliability",
@@ -169,8 +168,7 @@ def history(m: Manuscript, d: Results) -> None:
         {sgn(r_n['estimate'])} and Mastery-LR by {sgn(r_k['estimate'])} (<i>p</i><sub>Holm</sub> &lt; .001),
         although NCF has the higher AUC. The quality of re-ranking thus depends on the accuracy of
         probability values in the 0.55–0.75 range more than on overall discrimination. Because the
-        oracle is itself a Rasch model, this comparison may favour Rasch (Section 6.5); however,
-        the model-free realized accuracy shows the same pattern.""",
+        oracle is itself a Rasch model, this comparison may favour Rasch (Section 6.5).""",
     )
 
 
@@ -378,9 +376,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         the tolerance <i>τ</i>, so an easy item (<i>p</i> ≈ 0.95) still outscores an item at the
         centre of the band until <i>w</i> is large enough. Above the transition, increasing
         <i>w</i> monotonically improves both the in-band rate and the proximity to the target; at
-        <i>w</i> = 1 the realized accuracy for Rasch is 0.646, almost exactly on target. Since the
-        prediction metrics do not depend on <i>w</i>, no trade-off arises from increasing <i>w</i>
-        in offline evaluation.""",
+        <i>w</i> = 1 the realized accuracy for Rasch is 0.646, almost exactly on target.""",
     )
     wi = {k: d.wtest(k, "in_band") for k in ("Rasch 1PL", "XGBoost", "KT", "NCF")}
     wr = {k: d.wtest(k, "realized") for k in wi}
@@ -398,9 +394,9 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         (all <i>p</i><sub>Holm</sub> {'&lt; .001' if p_max < 0.001 else '= ' + pval(p_max)}).
         The default <i>w</i> = 0.6 was fixed before the experiments and is retained for the
         main results so that they are not tuned on the test data; the main results therefore
-        understate what the re-ranking layer can achieve. At <i>w</i> = 1 the score depends on
-        the predicted probability only through the band score, so calibration matters even more,
-        and the predictor is still needed to place each item relative to the band.""",
+        understate what the re-ranking layer can achieve. At <i>w</i> = 1 the ranking depends
+        only on the band score of the predicted probability, so calibration matters even
+        more.""",
     )
     m.figure(
         "weight",
@@ -436,9 +432,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         compared with {num(d.ceiling('50/20/30').mean())} under the 50/20/30 split. ML-only ranking
         then performs at the level of random selection and the models can no longer be
         distinguished. The ranking of the models by predictive performance and by normalized gain
-        is the same under both splits, so the main conclusions hold. However, evaluating question
-        selection requires a sufficient number of candidate items, and the upper bound should be
-        reported alongside the results.""",
+        is the same under both splits, so the main conclusions hold.""",
     )
 
 

@@ -66,8 +66,7 @@ def robustness(m: Manuscript, d: Results) -> None:
         datasets of 3,850 × 30 responses from the Rasch model, using the abilities and
         difficulties of the oracle as true parameters (<i>y<sub>ui</sub></i> ~
         Bernoulli(σ(<i>θ<sub>u</sub></i> − <i>β<sub>i</sub></i>))), and reran the complete
-        cold-start pipeline (item calibration on the calibration students, diagnosis of the
-        evaluation students) with the same settings as in Section 5.3. {m.tn('sim')} shows
+        cold-start pipeline with the same settings as in Section 5.3. {m.tn('sim')} shows
         the results. Errors relative to the true ability are considerably larger than those
         relative to a reference re-estimated from the simulated responses ({num(s.loc['cat',
         'rmse_true_mean'])} vs. {num(s.loc['cat', 'rmse_oracle_mean'])} for CAT), confirming

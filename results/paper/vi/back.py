@@ -89,9 +89,8 @@ def discussion(m: Manuscript) -> None:
             """Đánh giá ngoại tuyến đo mức độ phù hợp của độ khó, không đo kết quả học tập; tác
             động đến việc học cần được kiểm chứng bằng thực nghiệm trực tuyến với người học.""",
             """Mô hình tham chiếu là một mô hình Rasch và có thể thiên lệch có lợi cho mô hình
-            dự đoán Rasch. Tuy nhiên, tỉ lệ trả lời đúng thực tế – chỉ số không phụ thuộc mô hình
-            – cho thấy cùng một xu hướng, và NCF, vốn không thuộc dạng mô hình Rasch, đứng thứ
-            hai.""",
+            dự đoán Rasch; NCF, vốn không thuộc dạng mô hình Rasch, đứng thứ hai trong bốn mô hình
+            dự đoán chính trên cả hai bộ dữ liệu.""",
             """Ở giai đoạn khởi đầu lạnh, năng lực tham chiếu được ước lượng từ toàn bộ câu trả
             lời, bao gồm cả các câu hỏi đã dùng, nên RMSE phản ánh mức độ phù hợp với ước lượng
             từ toàn bộ bài kiểm tra và mang tính lạc quan; mô phỏng ở Mục 5.7 lượng hóa mức lạc
@@ -131,9 +130,7 @@ def conclusion(m: Manuscript) -> None:
         và (iii) ở giai đoạn khởi đầu lạnh, ràng buộc ZPD đưa độ khó của câu hỏi về mức mục tiêu
         với độ chính xác đo lường chỉ giảm nhẹ so với CAT. Các kết quả này được lặp lại trên một
         bộ dữ liệu công khai thứ hai, và khung phương pháp cho kết quả tương đương cách chọn câu
-        theo tỉ lệ thành công mục tiêu dựa trên Elo, vốn là một trường hợp riêng của nó. Khung phương pháp và quy trình đánh
-        giá không phụ thuộc vào mô hình dự đoán và có thể kết hợp với các mô hình người học trong
-        tương lai.""",
+        theo tỉ lệ thành công mục tiêu dựa trên Elo, vốn là một trường hợp riêng của nó.""",
     )
 
 

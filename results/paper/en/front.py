@@ -92,10 +92,9 @@ def introduction(m: Manuscript) -> None:
     m.p(
         """Two further difficulties arise in practice. First, a new learner has no interaction
         history (the cold-start problem; Schein et al., 2002), so history-based predictors cannot
-        be applied. Second, and less often discussed, is evaluation. When pedagogical fit is
-        computed from the predictions of the same model that selected the items, the evaluation is
-        <i>self-referential</i> and need not reflect the actual difficulty experienced by the
-        learner. In our experiments, a self-referential metric ranks a mastery-based logistic regression
+        be applied. Second, pedagogical fit is often computed from the predictions of the same
+        model that selected the items; such <i>self-referential</i> evaluation need not reflect
+        the difficulty actually experienced by the learner. In our experiments, a self-referential metric ranks a mastery-based logistic regression
         model first among four predictors (0.93), whereas an independent evaluation ranks it last
         (0.29).""",
     )
@@ -137,12 +136,6 @@ def introduction(m: Manuscript) -> None:
             and 6).""",
         ]
     )
-    m.p(
-        """The remainder of the paper is organised as follows. Section 2 reviews related work.
-        Section 3 presents the framework. Section 4 describes the data, baselines, metrics, and
-        statistical analysis. Section 5 reports the results, Section 6 discusses implications and
-        limitations, and Section 7 concludes.""",
-    )
 
 
 def related_work(m: Manuscript) -> None:
@@ -158,8 +151,7 @@ def related_work(m: Manuscript) -> None:
         factorization approaches (Vie &amp; Kashima, 2019); Elo-type rating systems offer a
         lightweight alternative (Pelánek, 2016). Recommender-system techniques such as NCF (He et
         al., 2017) and gradient-boosted trees such as XGBoost (Chen &amp; Guestrin, 2016) have also
-        been applied to learner–item interaction data; Manouselis et al. (2011) review recommender
-        systems in technology-enhanced learning. These approaches optimise predictive accuracy;
+        been applied to learner–item interaction data. These approaches optimise predictive accuracy;
         appropriate difficulty is not an explicit objective.""",
     )
     m.h("2.2 ZPD, Flow, and instructional sequencing", 2)
@@ -173,9 +165,7 @@ def related_work(m: Manuscript) -> None:
         higher pre-set success rates led learners to practise more, which was associated with
         larger gains (Jansen et al., 2013); in an adaptive practice system, easier questions
         favoured short-term engagement whereas more difficult ones favoured longer-term
-        engagement and learning (Papoušek et al., 2016); and an analysis of gradient-based
-        learning suggests that training is fastest at an error rate of about 15% (Wilson et al.,
-        2019). Instructional sequencing has also been framed as a
+        engagement and learning (Papoušek et al., 2016). Instructional sequencing has also been framed as a
         multi-armed bandit (Clement et al., 2015) or reinforcement learning problem (Doroudi et al.,
         2019). We adopt the target-range operationalisation, but isolate it as a component that is
         independent of the predictor and evaluate it with metrics that do not depend on the
@@ -188,8 +178,7 @@ def related_work(m: Manuscript) -> None:
         Wainer, 2000). Under the Rasch model, information is maximal when the probability of a
         correct response is 0.5, which is considerably lower than the success rates recommended for
         practice. This implies a potential trade-off between measurement precision and appropriate
-        difficulty, which we quantify in Sections 5.3–5.4. The cold-start problem in recommender
-        systems more generally is analysed by Schein et al. (2002).""",
+        difficulty, which we quantify in Sections 5.3–5.4.""",
     )
     m.h("2.4 Probability calibration", 2)
     m.p(
@@ -444,27 +433,26 @@ def design(m: Manuscript) -> None:
     m.p(
         """Mastery-LR (mastery-based logistic regression) is a deliberately simple model inspired
         by knowledge tracing: per-category mastery is estimated from the training responses and combined with item
-        difficulty in a logistic regression. It is not a Bayesian or deep knowledge tracing model,
-        and conclusions about Mastery-LR refer to this specification.""",
+        difficulty in a logistic regression.""",
     )
     m.h("4.3 Baselines", 2)
     m.p(
-        "The framework is compared with strategies used in previous work for each phase, and with a theoretical upper bound:"
+        "Each phase is compared with the strategies used in previous work and with an upper bound:"
     )
     m.bullets(
         [
-            """<b>History-based phase:</b> (a) <i>ML-only ranking</i>, which recommends the items
-            with the highest predicted probability of success, the standard strategy of recommender
-            systems; (b) <i>random selection</i>, computed as the expectation over random choices of
-            2 items; (c) four predictors representing the IRT, knowledge tracing, gradient boosting,
-            and deep learning families, tuned under the same budget; (d) uncalibrated and
-            isotonic-calibrated variants; and (e) <i>Elo target selection</i>, the approach of
-            Elo-based adaptive practice systems, which ranks items by the closeness of the
-            uncalibrated Elo prediction to <i>p</i>* (equivalent to ZPD re-ranking of Elo
-            predictions with <i>w</i> = 1).""",
+            f"""<b>History-based phase:</b> (a) <i>random selection</i>, computed as the
+            expectation over random choices of 2 items; (b) <i>ML-only ranking</i>, the standard
+            strategy of recommender systems, which recommends the items with the highest predicted
+            probability of success; and (c) <i>Elo target selection</i>, the strategy of Elo-based
+            adaptive practice systems, which recommends the items whose uncalibrated Elo prediction
+            is closest to <i>p</i>* (equivalent to ZPD re-ranking of Elo predictions with
+            <i>w</i> = 1). Baseline (b) and the framework are applied to every predictor in
+            {m.tn('setup')}, all tuned under the same budget; the calibration method and the weight
+            <i>w</i> are varied as ablations.""",
             """<b>Cold-start phase:</b> (a) <i>random selection</i>; (b) a <i>fixed form</i>, in
             which every student receives the same sequence of items ordered by expected information
-            under the prior; and (c) <i>CAT</i> with maximum Fisher information (van der Linden
+            under the prior; (c) <i>CAT</i> with maximum Fisher information (van der Linden
             &amp; Glas, 2010); and (d) <i>Elo target selection</i>, in which the student's
             skill starts at 0, is updated by Elo after each response using the calibrated item
             difficulties, and the item whose predicted success probability is closest to
@@ -526,6 +514,5 @@ def design(m: Manuscript) -> None:
         the history-based phase each student appears in all five replications, so each resample
         uses the same students for every replication. P-values are obtained from Wilcoxon
         signed-rank tests on per-student differences (Wilcoxon, 1945), or from the bootstrap for
-        AUC and RMSE, and are adjusted with the Holm (1979) procedure over all 66 comparisons. The
-        consequences of using a self-referential metric instead are analysed in Section 5.5.""",
+        AUC and RMSE, and are adjusted with the Holm (1979) procedure over all 66 comparisons.""",
     )

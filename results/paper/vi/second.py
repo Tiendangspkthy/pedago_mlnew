@@ -141,9 +141,7 @@ def elo_comparison(m: Manuscript, d: Results) -> None:
         {ci(a1)}) và {sgn(e1['estimate'])} (khoảng tin cậy 95%: {ci(e1)}; cả hai
         <i>p</i><sub>Holm</sub> &lt; 0,001). Các chênh lệch này nhỏ: với một mô hình dự đoán dạng
         IRT được hiệu chuẩn tốt và <i>w</i> = 1, khung phương pháp và cách chọn câu theo mục tiêu
-        dựa trên Elo xếp hạng câu hỏi theo gần như cùng một tiêu chí. Khung phương pháp tổng quát
-        hóa cách làm này cho mô hình dự đoán bất kỳ, và lợi ích của nó nằm ở bước hiệu chuẩn đối
-        với các mô hình hiệu chuẩn chưa tốt ({m.tn('hist')}) và ở quy trình đánh giá.""",
+        dựa trên Elo xếp hạng câu hỏi theo gần như cùng một tiêu chí.""",
     )
     rows = []
     for ds, ds_name in DATASETS.items():
@@ -183,9 +181,7 @@ def elo_comparison(m: Manuscript, d: Results) -> None:
         chính xác hơn rõ rệt: RMSE của chế độ trọng số thấp hơn {num(-we['estimate'])} (khoảng
         tin cậy 95%: {ci(we)}; <i>p</i><sub>Holm</sub> = {pval(we['p_holm'])}), và ước lượng của
         Elo bị chệch âm ({num(eb['theta_bias'])}) vì ước lượng bắt đầu từ 0 cần nhiều lần cập nhật
-        mới đạt tới mức năng lực cao thường gặp ở bài kiểm tra này. Chẩn đoán Bayes còn cung cấp
-        phương sai hậu nghiệm, cho phép dùng quy tắc dừng và khoảng khả tín – điều mà Elo không
-        có. Vì năng lực tham chiếu cũng là trung bình hậu nghiệm theo mô hình Rasch, phép so sánh
+        mới đạt tới mức năng lực cao thường gặp ở bài kiểm tra này. Vì năng lực tham chiếu cũng là trung bình hậu nghiệm theo mô hình Rasch, phép so sánh
         RMSE này có thể thiên lệch có lợi cho các chiến lược dựa trên phân phối hậu nghiệm; phép
         so sánh mức độ phù hợp sư phạm không phụ thuộc vào cách ước lượng.""",
     )

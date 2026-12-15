@@ -17,6 +17,7 @@ TAGS = {
     "b": "\\textbf{",
     "sub": "\\textsubscript{",
     "super": "\\textsuperscript{",
+    "sc": "\\textsc{",
 }
 SPECIAL = {
     "\\": "\\textbackslash{}",
@@ -68,7 +69,7 @@ UNICODE = {
     "≥": "$\\ge$",
     "•": "$\\bullet$",
 }
-TOKEN = re.compile(r"<(/?)(i|b|sub|super)>|<br\s*/>")
+TOKEN = re.compile(r"<(/?)(i|b|sub|super|sc)>|<br\s*/>")
 
 
 def _text(s: str) -> str:
@@ -257,6 +258,9 @@ class TexRenderer:
         if self.in_appendix:
             self.w("\\end{appendices}", "")
         self.w("\\end{document}")
+        return self._write(out_dir)
+
+    def _write(self, out_dir: Path) -> Path:
         body = "\n".join(self.lines) + "\n"
         assert body.isascii()
         out_dir.mkdir(parents=True, exist_ok=True)

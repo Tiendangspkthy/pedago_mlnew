@@ -355,6 +355,14 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
 
 
 def design(m: Manuscript) -> None:
+    data(m)
+    setup(m)
+    baselines(m)
+    metrics(m)
+    statistics(m)
+
+
+def data(m: Manuscript) -> None:
     m.h("4 Experimental design")
     m.h("4.1 Data", 2)
     m.p(
@@ -379,6 +387,9 @@ def design(m: Manuscript) -> None:
         topic. With 28 items, the per-student split is 14/5/9, so that 9 candidate items remain
         per student, as in the main dataset (Appendix B).""",
     )
+
+
+def setup(m: Manuscript) -> None:
     m.h("4.2 Experimental setup", 2)
     m.table(
         "setup",
@@ -394,8 +405,9 @@ def design(m: Manuscript) -> None:
             [
                 "Predictors",
                 """Rasch 1PL (joint MAP estimation of <i>θ</i> and <i>β</i>); XGBoost (features:
-             smoothed student and item proportions correct, topic, level, category labels); Mastery-LR
-             (category-level mastery with Beta smoothing combined in a logistic regression); NCF
+             smoothed student and item proportions correct, topic, level, category labels);
+             Mastery-LR, a mastery-based logistic regression inspired by knowledge tracing
+             (category-level mastery with Beta smoothing combined with item difficulty); NCF
              (16-dimensional student and item embeddings, MLP with hidden layers of 64 and 32
              units); Elo (Pelánek, 2016; skill and difficulty updated after each training response
              with step size <i>K</i>(<i>n</i>) = <i>a</i>/(1 + <i>bn</i>), responses processed in a
@@ -429,12 +441,11 @@ def design(m: Manuscript) -> None:
             ],
         ],
         [3.8, 12.8],
+        left_cols=2,
     )
-    m.p(
-        """Mastery-LR (mastery-based logistic regression) is a deliberately simple model inspired
-        by knowledge tracing: per-category mastery is estimated from the training responses and combined with item
-        difficulty in a logistic regression.""",
-    )
+
+
+def baselines(m: Manuscript) -> None:
     m.h("4.3 Baselines", 2)
     m.p(
         "Each phase is compared with the strategies used in previous work and with an upper bound:"
@@ -462,6 +473,9 @@ def design(m: Manuscript) -> None:
             on the candidate items, as determined by the oracle reference model.""",
         ]
     )
+
+
+def metrics(m: Manuscript) -> None:
     m.h("4.4 Evaluation metrics", 2)
     m.p(
         """<b>Prediction and calibration.</b> AUC, log loss, Brier score, and ECE with 10 equal-width
@@ -506,6 +520,9 @@ def design(m: Manuscript) -> None:
         30 responses of the student under the same prior and item parameters; mean test length;
         and the in-band rate and realized accuracy of the administered items.""",
     )
+
+
+def statistics(m: Manuscript) -> None:
     m.h("4.5 Statistical analysis", 2)
     m.p(
         """The student is the unit of analysis. For each pair of methods A and B, the estimand is the

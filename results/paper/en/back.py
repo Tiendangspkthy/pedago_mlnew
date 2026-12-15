@@ -57,21 +57,19 @@ def discussion(m: Manuscript) -> None:
     )
     m.h("6.3 Self-referential evaluation", 2)
     m.p(
-        """Self-referential metrics do not merely overstate results; they can reverse conclusions.
-        A poorly calibrated model (Mastery-LR) concentrates its predicted probabilities in the target band
-        and therefore appears to be the most ZPD-aligned model, whereas it is in fact the least
-        aligned. We recommend that studies of pedagogically constrained recommendation report at
-        least one model-free metric, such as realized accuracy, together with an independent
-        reference model.""",
+        """Self-referential metrics can reverse conclusions, not only overstate them: a poorly
+        calibrated model concentrates its predictions in the target band and therefore appears
+        best aligned (Section 5.5). Studies of pedagogically constrained recommendation should
+        report at least one model-free metric, such as realized accuracy, together with an
+        independent reference model.""",
     )
     m.h("6.4 Pedagogical fit versus measurement precision", 2)
     m.p(
-        """When the target probability lies between 0.55 and 0.65, the ZPD constraint costs little
-        precision in ability estimation: the difference from CAT was not significant on the real
-        data and amounted to about 2–3% of the RMSE in the simulation with known ability, much
-        less than the advantage of any adaptive policy over a fixed form. For higher targets (easier items), the
-        trade-off becomes pronounced. The target probability is therefore a design parameter to be
-        chosen according to the purpose of each phase, diagnosis or practice.""",
+        """For target probabilities between 0.55 and 0.65, the ZPD constraint costs about 2–3% of
+        the RMSE (not significant on the real data), much less than the advantage of any
+        adaptive policy over a fixed form; for higher targets the cost grows. The target
+        probability should therefore be chosen according to the purpose of each phase:
+        diagnosis or practice.""",
     )
     m.h("6.5 Limitations and future work", 2)
     m.bullets(
@@ -95,18 +93,14 @@ def discussion(m: Manuscript) -> None:
         ]
     )
     m.p(
-        """Future work includes validation on larger item banks and datasets with temporal order,
-        comparison with sequential decision-making approaches such as bandits and reinforcement
-        learning, and online experiments that measure learning outcomes. A further direction is a
-        fully Bayesian treatment of both phases. Item parameters are currently point estimates;
-        treating them, and the student abilities, as posterior distributions (Fox, 2010) would
-        allow items to be selected by the posterior probability that the success probability lies
-        in the target band, rather than by a point prediction. Representing students and items in
-        a shared latent space, as in multidimensional IRT (Reckase, 2009) or variational IRT with
-        neural encoders (Wu et al., 2020), would replace the single ability dimension and could
-        unify the cold-start and history-based phases in one model; whether such a model improves
-        pedagogical fit should be shown both formally and empirically with the evaluation
-        protocol proposed here.""",
+        """Future work includes validation on larger item banks with temporal order, comparison
+        with bandit and reinforcement-learning approaches, and online experiments that measure
+        learning outcomes. A further direction is a fully Bayesian treatment of both phases:
+        treating item parameters and abilities as posterior distributions (Fox, 2010) would allow
+        items to be selected by the posterior probability that the success probability lies in
+        the target band, and a shared latent space, as in multidimensional IRT (Reckase, 2009) or
+        variational IRT (Wu et al., 2020), could unify the cold-start and history-based phases in
+        one model, to be assessed with the evaluation protocol proposed here.""",
     )
 
 

@@ -45,7 +45,7 @@ FONTSETS = {
         "Serif-BoldItalic": "DejaVuSerif-BoldItalic.ttf",
     },
 }
-COMBINING = re.compile("(.[\u0302\u0303\u0304])")  # STIX lacks these combining marks
+COMBINING = re.compile("(.[\u0302\u0303\u0304]|\u0233)")  # missing from STIX
 TEXT = colors.black
 MARGIN = (A4[0] / cm - WIDTH_CM) / 2
 

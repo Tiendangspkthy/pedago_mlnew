@@ -62,7 +62,7 @@ def robustness(m: Manuscript, d: Results) -> None:
     m.p(
         f"""<b>Simulation with known ability.</b> In the cold-start analysis (Section 5.3) the
         reference ability is itself estimated from the same responses, which makes the RMSE
-        optimistic (Section 6.5). To evaluate against a known truth, we generated five
+        optimistic (Section 6.5). To evaluate against known abilities, we generated five
         datasets of 3,850 × 30 responses from the Rasch model, using the abilities and
         difficulties of the oracle as true parameters (<i>y<sub>ui</sub></i> ~
         Bernoulli(σ(<i>θ<sub>u</sub></i> − <i>β<sub>i</sub></i>))), and reran the complete
@@ -70,9 +70,9 @@ def robustness(m: Manuscript, d: Results) -> None:
         the results. Errors relative to the true ability are considerably larger than those
         relative to a reference re-estimated from the simulated responses ({num(s.loc['cat',
         'rmse_true_mean'])} vs. {num(s.loc['cat', 'rmse_oracle_mean'])} for CAT), confirming
-        that the RMSE values in {m.tn('cold')} understate the absolute error. The ranking of the
-        policies is largely preserved: only the weighted mode and the fixed form swap
-        places.""",
+        that the RMSE values in {m.tn('cold')} understate the absolute error. Ranked by RMSE, the policies are
+        ordered almost identically under the two references: only the weighted mode and the
+        fixed form swap places.""",
     )
     _sim_table(m, d)
     w_r, f_r = d.sim_test("weighted", "rmse_true"), d.sim_test("filter", "rmse_true")

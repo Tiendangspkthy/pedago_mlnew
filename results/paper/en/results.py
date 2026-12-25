@@ -57,7 +57,6 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         [2.2, 2.4, 3.2, 2.0, 2.0, 2.0, 2.8],
     )
     v = d.s5v
-    exp = d.max_auc_change()
     m.p(
         f"""{m.tn('pred')} shows that the four predictors discriminate similarly, with AUC between
         {num(v(KT, 'none', 'test_ml_auc')['mean'])} (Mastery-LR) and
@@ -68,8 +67,8 @@ def prediction(m: Manuscript, d: Results, fig_dir: Path) -> None:
         middle ({m.fn('reliability')}), whereas Rasch and NCF are already well calibrated. Platt
         scaling reduces the ECE of Mastery-LR to {num(v(KT, 'platt', 'test_cal_ece')['mean'])} and its log
         loss from {num(v(KT, 'none', 'test_ml_log_loss')['mean'])} to
-        {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} without changing the AUC (maximum
-        absolute change over 20 runs: {num(exp * 1e9, 1)} × 10<super>−9</super>).""",
+        {num(v(KT, 'platt', 'test_ml_log_loss')['mean'])} without changing the AUC, as expected
+        for a strictly increasing transformation.""",
     )
     m.figure(
         "reliability",
@@ -157,8 +156,7 @@ def history(m: Manuscript, d: Results) -> None:
         vs. {num(d.s5v('rasch', 'platt', 'ped_zpd_oracle_in_band_rate')['mean'])}). Isotonic
         regression is a step function: for Rasch (seed 12) it yields only 114 distinct
         probabilities over 34,650 student–item pairs, so on average 21.7% of a student's candidates
-        are tied and their order carries no information. A low ECE is therefore not sufficient;
-        the calibration map must also be strictly order-preserving.""",
+        are tied and can only be ordered arbitrarily. A low ECE is therefore not sufficient for re-ranking; the calibration map must also be strictly increasing.""",
     )
     r_n, r_k = (
         d.st(f"Rasch 1PL vs {o}, ZPD + Platt", "in_band") for o in ("NCF", "KT")
@@ -266,7 +264,7 @@ def cold_start(m: Manuscript, d: Results, fig_dir: Path) -> None:
         f"""<b>Stopping rule.</b> With this item bank, the posterior variance after <i>n</i> items is
         approximately 1/(1 + 0.2<i>n</i>), about 0.33 after 10 items, so the default threshold of
         0.25 is never reached within 10 items. A sweep over thresholds (Appendix A, Fig. A1) shows
-        that thresholds of 0.35–0.40 give a reasonable trade-off: with the weighted mode and a
+        that thresholds of 0.35–0.40 shorten the test at a moderate loss of precision: with the weighted mode and a
         threshold of 0.40, the mean test length is {num(w40['avg_questions_to_stop_mean'], 1)} items
         ({fewer * 100:.0f}% shorter), with an RMSE of {num(w40['theta_rmse_mean'])} (vs.
         {num(d.cs('weighted', 'theta_rmse')['mean'])} with 10 items), an in-band rate of
@@ -349,8 +347,7 @@ def sensitivity_table(m: Manuscript, d: Results) -> None:
     m.table(
         "sens",
         """Sensitivity analysis. History-based phase: Rasch 1PL, Platt calibration, top-2.
-        Cold-start phase: ZPD weighted mode, 10 items. Results for the other models are given in
-        the supplementary material.""",
+        Cold-start phase: ZPD weighted mode, 10 items. Results for the other models are available in the code repository.""",
         [
             "Factor",
             "Value",
@@ -369,14 +366,13 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
     m.h("5.4 Sensitivity analyses (RQ4)", 2)
     sensitivity_table(m, d)
     m.p(
-        f"""<b>Pedagogical weight <i>w</i>.</b> The effect of re-ranking appears after a sharp
-        transition between <i>w</i> = 0.25 and <i>w</i> = 0.30 ({m.tn('sens')}, {m.fn('weight')}).
+        f"""<b>Pedagogical weight <i>w</i>.</b> Re-ranking takes effect abruptly between <i>w</i> = 0.25 and <i>w</i> = 0.30 ({m.tn('sens')}, {m.fn('weight')}).
         Below it, the ranking coincides with ML-only ranking; above it, the in-band rate rises
         steeply. This is because the band score of an easy item is not zero but decreases within
         the tolerance <i>τ</i>, so an easy item (<i>p</i> ≈ 0.95) still outscores an item at the
         centre of the band until <i>w</i> is large enough. Above the transition, increasing
         <i>w</i> monotonically improves both the in-band rate and the proximity to the target; at
-        <i>w</i> = 1 the realized accuracy for Rasch is 0.646, almost exactly on target.""",
+        <i>w</i> = 1 the realized accuracy for Rasch is 0.646, close to the target of 0.65.""",
     )
     wi = {k: d.wtest(k, "in_band") for k in ("Rasch 1PL", "XGBoost", "KT", "NCF")}
     wr = {k: d.wtest(k, "realized") for k in wi}
@@ -393,8 +389,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         {num(-max(est_r))}–{num(-min(est_r))} to {num(min(acc))}–{num(max(acc))}
         (all <i>p</i><sub>Holm</sub> {'&lt; .001' if p_max < 0.001 else '= ' + pval(p_max)}).
         The default <i>w</i> = 0.6 was fixed before the experiments and is retained for the
-        main results so that they are not tuned on the test data; the main results therefore
-        understate what the re-ranking layer can achieve. At <i>w</i> = 1 the ranking depends
+        main results so that they are not tuned on the test data; the main results are therefore conservative. At <i>w</i> = 1 the ranking depends
         only on the band score of the predicted probability, so calibration matters even
         more.""",
     )
@@ -413,7 +408,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         0.655 / 0.757 for targets 0.55 / 0.65 / 0.75), whereas CAT stays at 0.49 regardless of the
         target. In the history-based phase with <i>w</i> = 0.6, realized accuracy follows the target
         but exceeds it by about 0.03–0.05 because the term (1 − <i>w</i>)·<i>p</i> favours easier
-        items. A genuine trade-off between pedagogical and measurement objectives appears only when
+        items. A clear trade-off between pedagogical and measurement objectives appears only when
         the target is far from 0.5: for the easy band (<i>p</i>* = 0.75), the RMSE of <i>θ</i> is
         0.389–0.406, above that of CAT (0.360), because easy items carry less Fisher
         information.""",
@@ -432,7 +427,7 @@ def sensitivity(m: Manuscript, d: Results, fig_dir: Path) -> None:
         compared with {num(d.ceiling('50/20/30').mean())} under the 50/20/30 split. ML-only ranking
         then performs at the level of random selection and the models can no longer be
         distinguished. The ranking of the models by predictive performance and by normalized gain
-        is the same under both splits, so the main conclusions hold.""",
+        is the same under both splits, so the conclusions about the predictors do not depend on the split.""",
     )
 
 
@@ -467,8 +462,7 @@ def self_reference(m: Manuscript, d: Results) -> None:
         under independent evaluation. In the cold-start phase, the self-referential metric almost
         doubles the in-band rate of the ZPD policies, whereas for CAT the bias goes in the opposite
         direction ({num(d.cs('cat', 'zpd_alignment_rate')['mean'])} vs.
-        {num(d.cs('cat', 'oracle_in_band_rate')['mean'])}). All results in this paper are therefore
-        reported under independent evaluation.""",
+        {num(d.cs('cat', 'oracle_in_band_rate')['mean'])}). All other results in this paper are therefore reported under independent evaluation.""",
     )
     m.table(
         "selfref",
@@ -541,8 +535,7 @@ def tests(m: Manuscript, d: Results) -> None:
         f"""{m.tn('stats')} lists the main comparisons. All 32 comparisons of ZPD re-ranking against
         ML-only ranking and random selection (in-band rate and realized accuracy, four models,
         with and without calibration) are significant after Holm adjustment
-        (<i>p</i><sub>Holm</sub> &lt; .001); the complete set of 66 comparisons is provided in the
-        supplementary material.""",
+        (<i>p</i><sub>Holm</sub> &lt; .001); the complete set of 66 comparisons is available in the code repository (<i>results/stats/stats.csv</i>).""",
     )
     m.table(
         "stats",

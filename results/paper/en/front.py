@@ -85,9 +85,7 @@ def introduction(m: Manuscript) -> None:
         However, the item with the highest probability of success is also the easiest one for that
         learner. The Zone of Proximal Development (ZPD; Vygotsky, 1978) and Flow theory
         (Csikszentmihalyi, 1990) suggest that learning is most productive when the challenge matches
-        the learner's ability: tasks should be neither so easy that they bore the learner nor so
-        hard that they discourage. The objective of the prediction task (accuracy) and the
-        pedagogical objective (appropriate difficulty) therefore differ.""",
+        the learner's ability: items that are too easy lead to boredom and items that are too hard to frustration. Predictive accuracy and appropriate difficulty are therefore different objectives.""",
     )
     m.p(
         """Two further difficulties arise in practice. First, a new learner has no interaction
@@ -95,7 +93,7 @@ def introduction(m: Manuscript) -> None:
         be applied. Second, pedagogical fit is often computed from the predictions of the same
         model that selected the items; such <i>self-referential</i> evaluation need not reflect
         the difficulty actually experienced by the learner. In our experiments, a self-referential metric ranks a mastery-based logistic regression
-        model first among four predictors (0.93), whereas an independent evaluation ranks it last
+        model first among four predictors (in-band rate 0.93), whereas an independent evaluation ranks it last
         (0.29).""",
     )
     m.p(
@@ -117,7 +115,7 @@ def introduction(m: Manuscript) -> None:
             (pedagogical weight, target band, stopping threshold, and data split)?""",
         ]
     )
-    m.p("In answering these questions, the paper makes four contributions:")
+    m.p("The paper makes four contributions:")
     m.bullets(
         [
             """<b>C1: A two-phase, model-agnostic framework</b> in which item difficulty is defined
@@ -129,7 +127,7 @@ def introduction(m: Manuscript) -> None:
             comprising an oracle reference model used only for evaluation, model-free realized
             accuracy, a top-k upper bound with a normalized gain, and paired tests with the student
             as the unit of analysis (Section 4).""",
-            """<b>C3: Statistically tested evidence</b> answering RQ1–RQ3 for five predictors and
+            """<b>C3: Empirical evidence with paired significance tests</b> for RQ1–RQ3, covering five predictors and
             four cold-start baselines, including Elo-based target selection, replicated on a second,
             public dataset (Section 5).""",
             """<b>C4: Configuration guidelines</b> derived from sensitivity analyses (RQ4; Sections 5.4
@@ -160,11 +158,10 @@ def related_work(m: Manuscript) -> None:
         complete with appropriate support, and Flow theory (Csikszentmihalyi, 1990) emphasises the
         balance between challenge and skill. In IRT-based adaptive learning environments, a common
         operationalisation is to select items whose probability of success lies in a target range
-        (Chen et al., 2005; Wauters et al., 2010). Empirical work favours a moderate rather than
-        a maximal or minimal success rate. In an adaptive mathematics practice environment,
+        (Chen et al., 2005; Wauters et al., 2010). Empirical evidence on the most effective success rate is mixed. In an adaptive mathematics practice environment,
         higher pre-set success rates led learners to practise more, which was associated with
-        larger gains (Jansen et al., 2013); in an adaptive practice system, easier questions
-        favoured short-term engagement whereas more difficult ones favoured longer-term
+        larger gains (Jansen et al., 2013), whereas in another adaptive practice system easier questions
+        favoured short-term engagement and more difficult ones favoured longer-term
         engagement and learning (Papoušek et al., 2016). Instructional sequencing has also been framed as a
         multi-armed bandit (Clement et al., 2015) or reinforcement learning problem (Doroudi et al.,
         2019). We adopt the target-range operationalisation, but isolate it as a component that is
@@ -186,9 +183,7 @@ def related_work(m: Manuscript) -> None:
         systematically from observed frequencies. Post-hoc calibration methods include Platt scaling
         (Platt, 1999) and isotonic regression (Zadrozny &amp; Elkan, 2002); empirical comparisons
         are given by Niculescu-Mizil and Caruana (2005) and Guo et al. (2017). The expected
-        calibration error (ECE; Naeini et al., 2015) is a widely used summary. Calibration matters
-        particularly here because ZPD re-ranking uses the value of the probability, not only the
-        order of the candidates.""",
+        calibration error (ECE; Naeini et al., 2015) is a widely used summary. Calibration is essential here because ZPD re-ranking uses the probability values themselves, not only the order of the candidates.""",
     )
 
 
@@ -204,9 +199,7 @@ def framework(m: Manuscript, fig_dir: Path) -> None:
         "framework",
         fig_dir / "fig1_framework_en.png",
         """Overview of the proposed framework. Both phases share a definition of difficulty based on
-        the probability of a correct response. Shaded blocks are the pedagogical components. The
-        independent evaluation (dashed) is used only for evaluation and plays no part in item
-        selection.""",
+        the probability of a correct response. Shaded blocks are the pedagogical components. The independent evaluation (dashed) takes no part in item selection.""",
     )
     m.h("3.1 Problem definition and learner-relative difficulty", 2)
     m.p(
@@ -385,7 +378,7 @@ def data(m: Manuscript) -> None:
         correct 0.715) and an expert-defined Q-matrix of three skills (morphosyntactic, cohesive,
         and lexical rules), which we use as category labels; the skill combination serves as the
         topic. With 28 items, the per-student split is 14/5/9, so that 9 candidate items remain
-        per student, as in the main dataset (Appendix B).""",
+        per student, as in the main dataset.""",
     )
 
 

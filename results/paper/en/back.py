@@ -10,8 +10,7 @@ def discussion(m: Manuscript) -> None:
     m.h("6 Discussion")
     m.h("6.1 Predictive and pedagogical objectives", 2)
     m.p(
-        """The central finding is that accuracy-oriented ranking is not merely suboptimal but less
-        pedagogically appropriate than random selection (RQ1). The effect occurs for all four
+        """The central finding is that accuracy-oriented ranking is less pedagogically appropriate than random selection (RQ1). The effect occurs for all four
         families of predictors, which indicates that it stems from the ranking objective rather
         than from a particular model. Pedagogical constraints should therefore be designed as a
         separate, model-independent component, as in the proposed framework. With calibrated
@@ -38,8 +37,7 @@ def discussion(m: Manuscript) -> None:
     m.bullets(
         [
             """Check calibration (ECE and reliability diagrams) before re-ranking; apply Platt
-            scaling to poorly calibrated models; no further calibration is needed for
-            well-calibrated models; avoid isotonic regression when calibrated probabilities are
+            scaling to poorly calibrated models (here Mastery-LR and XGBoost), which brings no benefit for well-calibrated ones; avoid isotonic regression when calibrated probabilities are
             used for ranking.""",
             """Use a pedagogical weight <i>w</i> ≥ 0.3, since re-ranking has no effect below this
             value; values close to 1 give the highest in-band rate and realized accuracy closest to
@@ -82,7 +80,7 @@ def discussion(m: Manuscript) -> None:
             """Offline evaluation measures the appropriateness of difficulty, not learning outcomes;
             effects on learning must be established in online experiments with learners.""",
             """The oracle is a Rasch model and may favour the Rasch predictor; NCF, which is not a
-            Rasch-type model, ranks second among the four main predictors on both datasets.""",
+            Rasch-type model, ranks second among the four main predictors on both datasets, which suggests that this bias is limited.""",
             """In the cold-start phase, the reference ability is estimated from all responses,
             including the administered items, so the RMSE measures agreement with the full-test
             estimate and is optimistic; the simulation in Section 5.7 quantifies this and confirms
@@ -97,10 +95,7 @@ def discussion(m: Manuscript) -> None:
         with bandit and reinforcement-learning approaches, and online experiments that measure
         learning outcomes. A further direction is a fully Bayesian treatment of both phases:
         treating item parameters and abilities as posterior distributions (Fox, 2010) would allow
-        items to be selected by the posterior probability that the success probability lies in
-        the target band, and a shared latent space, as in multidimensional IRT (Reckase, 2009) or
-        variational IRT (Wu et al., 2020), could unify the cold-start and history-based phases in
-        one model, to be assessed with the evaluation protocol proposed here.""",
+        items to be selected by the posterior probability that the success probability lies in the target band. A shared latent space, as in multidimensional IRT (Reckase, 2009) or variational IRT (Wu et al., 2020), could also unify the cold-start and history-based phases in one model; the evaluation protocol proposed here can be used to assess such extensions.""",
     )
 
 
@@ -110,7 +105,7 @@ def conclusion(m: Manuscript) -> None:
         """This paper presented a model-agnostic framework for pedagogically constrained question
         selection, comprising Rasch-based cold-start diagnosis and ZPD/Flow re-ranking for the
         history-based phase, together with an evaluation protocol that is independent of the
-        evaluated model. Statistically tested experiments showed that (i) accuracy-oriented ranking
+        evaluated model. The experiments showed that (i) accuracy-oriented ranking
         is less pedagogically appropriate than random selection; (ii) re-ranking closes 50–74% of
         the gap to the upper bound when predicted probabilities are calibrated; and (iii) in the
         cold-start phase, the ZPD constraint brings item difficulty to the target level at only a
